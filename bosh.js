@@ -29,12 +29,19 @@ PK.sahifa('bosh', function (d) {
     '</div>' +
     '<div class="ong">' +
       '<div class="bolim"><h2>Bugungi vazifalar</h2><div class="oq">' + vazifalar + '</div></div>' +
-      '<div class="sorov" title="2-bosqichda"><label for="savol" style="position:absolute;left:-9999px">Papa Karlo\'dan so\'rash</label><input id="savol" placeholder="Papa Karlo\'dan so\'rang… (tez orada)" disabled>' +
-        '<button class="mik" aria-label="Ovozli savol" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></button></div>' +
+      '<form class="sorov" id="savolForma"><label for="savol" style="position:absolute;left:-9999px">Papa Karlo\'dan so\'rash</label><input id="savol" placeholder="Papa Karlo\'dan so\'rang…" autocomplete="off" enterkeyhint="send">' +
+        '<button type="submit" class="mik" aria-label="Yuborish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
     '</div></div>';
 });
 
 PK.ulash_bosh = function (d) {
+  const f = document.getElementById('savolForma');
+  if (f) f.onsubmit = ev => {
+    ev.preventDefault();
+    const m = document.getElementById('savol').value.trim();
+    if (m) sessionStorage.setItem('pk_savol', m);
+    location.hash = '#chat';
+  };
   document.querySelectorAll('[data-vazifa]').forEach(c => c.onchange = () => {
     const k = 'pk_vazifa_' + d.davr.bugun, o = JSON.parse(localStorage.getItem(k) || '{}');
     o[c.dataset.vazifa] = c.checked;

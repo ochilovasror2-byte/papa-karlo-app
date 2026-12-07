@@ -78,3 +78,28 @@ td.r,th.r{text-align:right}
 .kirish{max-width:420px;margin:80px auto;padding:24px;background:var(--oq);border-radius:20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .kirish code{font-size:20px;font-weight:800;background:var(--fon);padding:6px 12px;border-radius:10px}
 @media (max-width:600px){.tepa{position:static}.salom h1{font-size:20px}main{padding:16px 14px 24px}.tepa{padding:14px 14px 0}.raqam .qiy{font-size:24px}}
+/* Chat */
+.sorov.faol{opacity:1}
+form.sorov{margin:0}
+.chat{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 260px)}
+.chat-sar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.xabarlar{display:flex;flex-direction:column;gap:10px;flex-grow:1}
+.pufak{max-width:86%;padding:12px 14px;border-radius:18px;font-size:14px;line-height:1.5;word-wrap:break-word}
+.pufak small{display:block;margin-top:4px;font-size:11px;opacity:.6;text-align:right}
+.pufak.men{align-self:flex-end;background:var(--tun);color:var(--fon);border-bottom-right-radius:6px}
+.pufak.papa{align-self:flex-start;background:var(--oq);border-bottom-left-radius:6px}
+.pufak.xato{align-self:flex-start;background:#FDECE3;color:var(--qizil)}
+.pufak.kutish{display:flex;align-items:center;gap:5px;color:var(--kul)}
+.pufak.kutish span{width:7px;height:7px;border-radius:50%;background:var(--sariq);animation:pk-nuqta 1.2s infinite ease-in-out}
+.pufak.kutish span:nth-child(2){animation-delay:.2s}.pufak.kutish span:nth-child(3){animation-delay:.4s}
+.pufak.kutish em{font-style:normal;font-size:13px;margin-left:6px}
+@keyframes pk-nuqta{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pufak.kutish span{animation:none}}
+.qayta{margin-left:6px;border:none;background:transparent;color:var(--qizil);font-weight:800;text-decoration:underline;font-size:13px;padding:0}
+.chat-salom{margin:24px auto;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--kul);font-size:14px;line-height:1.45}
+.chat-salom b{color:var(--matn);font-size:18px}
+.chat-past{position:sticky;bottom:0;background:var(--fon);padding:10px 0 calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.tezkor{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip-och{flex-shrink:0;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--ram);background:var(--oq);font-size:13px;font-weight:600;color:var(--matn)}
+.sorov textarea{flex-grow:1;min-width:0;border:none;outline:none;font:inherit;font-size:15px;background:transparent;resize:none;padding:10px 0;max-height:140px}
+.mik:disabled{opacity:.5}

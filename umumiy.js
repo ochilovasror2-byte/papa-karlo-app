@@ -51,14 +51,16 @@
       '<div class="salom">' +
         (katta ? '<div class="matnlar"><div class="sana">' + KUNLAR[bugun.getDay()] + ', ' + bugun.getDate() + '-' + OYLAR[bugun.getMonth()] + '</div>' +
           '<h1>' + salom() + (ism ? ', ' + e(ism) : '') + '</h1><div class="izoh">' + e(izoh) + '</div></div>'
-          : '<button class="personaj" style="width:44px;height:51px" aria-label="Papa Karlo">' + window.PK_PERSONAJ + '</button><div style="font-size:18px;font-weight:800;flex-grow:1">Papa Karlo</div>') +
-        (katta ? '<button class="personaj" style="width:96px;height:112px" aria-label="Papa Karlo bilan chat (2-bosqichda)" title="Chat 2-bosqichda ochiladi">' + window.PK_PERSONAJ + '</button>' : '') +
+          : '<button class="personaj" data-chat style="width:44px;height:51px" aria-label="Papa Karlo bilan suhbat">' + window.PK_PERSONAJ + '</button><div style="font-size:18px;font-weight:800;flex-grow:1">Papa Karlo</div>') +
+        (katta ? '<button class="personaj" data-chat style="width:96px;height:112px" aria-label="Papa Karlo bilan suhbat">' + window.PK_PERSONAJ + '</button>' : '') +
       '</div>' +
       '<div class="qator"><div class="chiplar">' + loyihalar.map(l => '<button class="chip' + (holat.loyiha === l.id ? ' on' : '') + '" data-loyiha="' + l.id + '">' + e(l.nom) + '</button>').join('') + '</div>' +
         (katta ? '<button class="audio" disabled title="2-bosqichda"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span><b>Kunlik audio brifing</b><small>tez orada</small></span></button>' : '') +
       '</div>' +
       '<nav class="menyu" aria-label="Bo\'limlar">' + SAHIFALAR.map(s => '<a href="#' + s.id + '" class="' + (s.id === sahifa ? 'on' : '') + (s.keyin ? ' keyin' : '') + '"' + (s.id === sahifa ? ' aria-current="page"' : '') + (s.keyin ? ' aria-disabled="true" title="Keyingi bosqichda"' : '') + '>' + s.nom + '</a>').join('') + '</nav>';
     document.querySelectorAll('[data-loyiha]').forEach(b => b.onclick = () => { holat.loyiha = b.dataset.loyiha; localStorage.setItem('pk_loyiha', holat.loyiha); yukla(); });
+    document.querySelectorAll('#tepa [data-chat]').forEach(b => b.onclick = () => { location.hash = '#chat'; });
+    if (TG && TG.BackButton) { try { sahifa === 'chat' ? TG.BackButton.show() : TG.BackButton.hide(); } catch (x) { } }
   }
 
   function kirishOynasi(r) {
@@ -82,6 +84,7 @@
   let navbat = 0;
   async function yukla() {
     const sahifa = (location.hash || '#bosh').slice(1);
+    if (sahifa === 'chat' && window.PK.chat) { ++navbat; tepa('chat', null); return window.PK.chat.och(); }
     const kod = SAHIFA_KODI[sahifa] ? sahifa : 'bosh';
     const men = ++navbat;
     const el = document.getElementById('sahifa');
@@ -112,10 +115,14 @@
   }
 
   window.PK = {
-    e, fmt, qisqa, farq, holat, davrTugmalari,
+    e, fmt, qisqa, farq, holat, davrTugmalari, api, kirishOynasi,
     sahifa(id, fn) { SAHIFA_KODI[id] = fn; },
     boshla() {
-      if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor('#141823'); TG.setBackgroundColor('#F4F2ED'); } catch (x) { } }
+      if (TG) {
+        TG.ready(); TG.expand();
+        try { TG.setHeaderColor('#141823'); TG.setBackgroundColor('#F4F2ED'); } catch (x) { }
+        try { TG.BackButton.onClick(() => { location.hash = '#bosh'; }); } catch (x) { }
+      }
       window.addEventListener('hashchange', yukla);
       yukla();
     }
