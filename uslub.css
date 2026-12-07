@@ -1,0 +1,80 @@
+/* Papa Karlo — dizayn kanvasidagi ranglar va shrift */
+:root{--fon:#F4F2ED;--tun:#141823;--tun2:#1D2331;--chiziq:#2C3343;--oq:#FFFFFF;--matn:#141823;--kul:#5B6472;--och:#B9BFCB;--och2:#D5D9E1;
+  --sariq:#E8A33D;--yashil:#0F766E;--qizil:#B4410C;--ajrat:#ECE9E2;--ram:#D5D2CA}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fon);color:var(--matn);font-family:Manrope,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+.tepa{background:var(--tun);color:var(--fon);padding:18px 20px 0;position:sticky;top:0;z-index:10}
+.ich{max-width:1240px;margin:0 auto}
+.tepa .ich{display:flex;flex-direction:column;gap:14px}
+.salom{display:flex;align-items:center;gap:12px}
+.salom .matnlar{display:flex;flex-direction:column;gap:4px;flex-grow:1;min-width:0}
+.sana{font-size:13px;color:var(--och)}
+.salom h1{margin:0;font-size:24px;font-weight:800}
+.izoh{font-size:13px;color:var(--och2);line-height:1.4}
+.personaj{padding:0;border:none;background:transparent;flex-shrink:0;display:block}
+.personaj svg{width:100%;height:100%}
+.qator{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.chiplar{display:flex;gap:6px;flex-wrap:wrap;flex-grow:1}
+.chip{height:36px;padding:0 14px;border-radius:18px;font-size:13px;border:1px solid var(--chiziq);background:transparent;color:var(--och2);font-weight:600}
+.chip.on{border:none;background:var(--sariq);color:var(--tun);font-weight:700}
+.audio{flex:1 1 300px;max-width:420px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:none;background:var(--tun2);color:var(--fon);text-align:left;opacity:.6}
+.audio .play{width:44px;height:44px;border-radius:50%;background:var(--sariq);color:var(--tun);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.audio b{display:block;font-size:14px}.audio small{font-size:12px;color:var(--och)}
+nav.menyu{display:flex;gap:4px;overflow-x:auto}
+nav.menyu a{padding:12px 14px;color:var(--och);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
+nav.menyu a.on{color:var(--fon);font-weight:800;border-bottom-color:var(--sariq)}
+nav.menyu a.keyin{opacity:.45;pointer-events:none}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 32px}
+.ikki{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.chap{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.ong{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.bolim{display:flex;flex-direction:column;gap:10px}
+.bolim>.sar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{margin:0;font-size:18px;font-weight:800}
+.son{font-size:12px;color:var(--kul);font-weight:600}
+.raqamlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.raqam{background:var(--oq);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.raqam .nom{font-size:12px;color:var(--kul);font-weight:600}
+.raqam .qiy{font-size:28px;font-weight:800;line-height:1.1}
+.raqam .farq{font-size:12px;font-weight:700;color:var(--kul)}
+.yuq{color:var(--yashil)!important}.past{color:var(--qizil)!important}
+.oq{background:var(--oq);border-radius:20px;padding:4px 16px;display:flex;flex-direction:column}
+.band{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ajrat);font-size:14px;line-height:1.35}
+.band:last-child{border-bottom:none}
+.nuqta{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--sariq)}.nuqta.qizil{background:var(--qizil)}
+.bosh-quti{padding:16px;color:var(--kul);font-size:14px}
+.vazifa input{width:22px;height:22px;accent-color:var(--yashil);flex-shrink:0;margin:0}
+.vazifa .kim{font-weight:800}
+.sorov{display:flex;align-items:center;gap:10px;background:var(--oq);border-radius:18px;padding:6px 6px 6px 16px;opacity:.6}
+.sorov input{flex-grow:1;min-width:0;border:none;outline:none;font:inherit;font-size:14px;background:transparent;height:40px}
+.mik{width:44px;height:44px;border-radius:14px;border:none;background:var(--sariq);display:flex;align-items:center;justify-content:center}
+.karta{background:var(--oq);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.karta .bosh{display:flex;align-items:center;gap:10px}
+.karta .belgi{width:12px;height:12px;border-radius:4px;background:var(--sariq)}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi>div{background:var(--fon);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.kpi .nom{font-size:12px;color:var(--kul);font-weight:600}.kpi .qiy{font-size:22px;font-weight:800}.kpi .farq{font-size:12px;font-weight:700;color:var(--kul)}
+.panjara{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.davrlar{display:flex;background:var(--oq);border-radius:14px;padding:4px;gap:2px}
+.davrlar button{height:36px;padding:0 12px;border-radius:10px;border:none;background:transparent;font-size:13px;font-weight:600;color:var(--kul)}
+.davrlar button.on{background:var(--tun);color:var(--fon);font-weight:700}
+.jadval{overflow-x:auto}
+table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
+th{color:var(--kul);text-align:left;font-weight:600;padding:8px}
+td{padding:12px 8px;border-top:1px solid var(--ajrat)}
+td.r,th.r{text-align:right}
+.medal{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:var(--ajrat)}
+.medal.m1{background:var(--sariq)}.medal.m2{background:#D5D9E1}.medal.m3{background:#E9C9A8}
+.chiziqcha{flex-grow:1;height:8px;border-radius:4px;background:var(--ajrat)}.chiziqcha>div{height:8px;border-radius:4px;background:var(--yashil)}
+.xulosa{background:var(--tun);color:var(--fon);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.xulosa pre{margin:0;white-space:pre-wrap;font:inherit;font-size:13px;line-height:1.55;color:var(--och2)}
+.kichik{font-size:12px;color:var(--kul)}
+.royxat{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.royxat>div{display:flex;gap:8px}.royxat>div span:first-child{flex-grow:1}
+.knopka{height:40px;border-radius:12px;border:1px solid var(--ram);background:var(--oq);font-size:13px;font-weight:700}
+.xato{background:#FDECE3;color:var(--qizil);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45}
+.yuklanmoqda{padding:60px 20px;text-align:center;color:var(--kul)}
+.kirish{max-width:420px;margin:80px auto;padding:24px;background:var(--oq);border-radius:20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.kirish code{font-size:20px;font-weight:800;background:var(--fon);padding:6px 12px;border-radius:10px}
+@media (max-width:600px){.tepa{position:static}.salom h1{font-size:20px}main{padding:16px 14px 24px}.tepa{padding:14px 14px 0}.raqam .qiy{font-size:24px}}

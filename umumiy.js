@@ -1,0 +1,109 @@
+// Papa Karlo Mini App — umumiy qism: API, holat, tepa panel (menyu hamma joyda tepada), sahifalar almashinuvi.
+// Server faqat umumiy shakldagi JSON beradi — bu fayl jadvallar haqida hech narsa bilmaydi.
+(function () {
+  const TG = window.Telegram && window.Telegram.WebApp;
+  const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+  const SAHIFALAR = [
+    { id: 'bosh', nom: 'Bosh' }, { id: 'marketing', nom: 'Marketing', keyin: true }, { id: 'kontent', nom: 'Kontent', keyin: true },
+    { id: 'tahlil', nom: 'Tahlil', keyin: true }, { id: 'hisobot', nom: 'Hisobot' }
+  ];
+  const holat = { loyiha: localStorage.getItem('pk_loyiha') || 'hammasi', davr: 'bugun', foydalanuvchi: null, oxirgi: null };
+
+  const e = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const qisqa = n => { n = n || 0; return n >= 1e9 ? (Math.round(n / 1e7) / 100 + ' mlrd').replace('.', ',') : n >= 1e6 ? (Math.round(n / 1e5) / 10 + ' mln').replace('.', ',') : n >= 1e3 ? Math.round(n / 1e3) + ' ming' : String(Math.round(n)); };
+  const farq = (ozg, teskari) => {
+    if (ozg === null || ozg === undefined) return { t: '', k: '' };
+    const yaxshi = teskari ? ozg < 0 : ozg > 0;
+    return { t: (ozg > 0 ? '▲ ' : ozg < 0 ? '▼ ' : '') + Math.abs(ozg) + '%', k: ozg === 0 ? '' : yaxshi ? 'yuq' : 'past' };
+  };
+
+  async function api(a, qosh) {
+    const S = window.PK_SOZLAMA || {};
+    const q = new URLSearchParams(Object.assign({ a: a, p: holat.loyiha, d: holat.davr }, qosh || {}));
+    const kalit = new URLSearchParams(location.search).get('kalit') || sessionStorage.getItem('pk_kalit');
+    if (kalit) { sessionStorage.setItem('pk_kalit', kalit); q.set('kalit', kalit); }
+    if (TG && TG.initData) q.set('init', TG.initData);
+    const r = await fetch(S.API_URL + '?' + q.toString(), { redirect: 'follow' });
+    if (!r.ok) throw new Error('Server javob bermadi (' + r.status + ')');
+    return r.json();
+  }
+
+  function salom() {
+    const h = new Date().getHours();
+    return h < 5 ? 'Xayrli tun' : h < 11 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : 'Xayrli kech';
+  }
+
+  function tepa(sahifa, d) {
+    const f = holat.foydalanuvchi || {};
+    const ruxsat = f.loyihalar || ['5skills', 'jis'];
+    const loyihalar = (ruxsat.length > 1 ? [{ id: 'hammasi', nom: 'Hammasi' }] : []).concat(ruxsat.map(l => ({ id: l, nom: l === 'jis' ? 'JIS' : l })));
+    const bugun = new Date();
+    const ism = (f.ism || '').replace(/\s*\(.*\)$/, '').split(' ')[0];
+    const katta = sahifa === 'bosh';
+    let izoh = '';
+    if (katta && d) {
+      const q = (d.diqqat || []).length, v = (d.vazifalar || []).length;
+      izoh = q || v ? 'Sizni ' + [q ? q + ' ta muammo' : '', v ? v + ' ta vazifa' : ''].filter(Boolean).join(' va ') + ' kutmoqda' : 'Hammasi joyida';
+    }
+    document.getElementById('tepa').innerHTML =
+      '<div class="salom">' +
+        (katta ? '<div class="matnlar"><div class="sana">' + KUNLAR[bugun.getDay()] + ', ' + bugun.getDate() + '-' + OYLAR[bugun.getMonth()] + '</div>' +
+          '<h1>' + salom() + (ism ? ', ' + e(ism) : '') + '</h1><div class="izoh">' + e(izoh) + '</div></div>'
+          : '<button class="personaj" style="width:44px;height:51px" aria-label="Papa Karlo">' + window.PK_PERSONAJ + '</button><div style="font-size:18px;font-weight:800;flex-grow:1">Papa Karlo</div>') +
+        (katta ? '<button class="personaj" style="width:96px;height:112px" aria-label="Papa Karlo bilan chat (2-bosqichda)" title="Chat 2-bosqichda ochiladi">' + window.PK_PERSONAJ + '</button>' : '') +
+      '</div>' +
+      '<div class="qator"><div class="chiplar">' + loyihalar.map(l => '<button class="chip' + (holat.loyiha === l.id ? ' on' : '') + '" data-loyiha="' + l.id + '">' + e(l.nom) + '</button>').join('') + '</div>' +
+        (katta ? '<button class="audio" disabled title="2-bosqichda"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span><b>Kunlik audio brifing</b><small>tez orada</small></span></button>' : '') +
+      '</div>' +
+      '<nav class="menyu" aria-label="Bo\'limlar">' + SAHIFALAR.map(s => '<a href="#' + s.id + '" class="' + (s.id === sahifa ? 'on' : '') + (s.keyin ? ' keyin' : '') + '"' + (s.id === sahifa ? ' aria-current="page"' : '') + (s.keyin ? ' aria-disabled="true" title="Keyingi bosqichda"' : '') + '>' + s.nom + '</a>').join('') + '</nav>';
+    document.querySelectorAll('[data-loyiha]').forEach(b => b.onclick = () => { holat.loyiha = b.dataset.loyiha; localStorage.setItem('pk_loyiha', holat.loyiha); yukla(); });
+  }
+
+  function kirishOynasi(r) {
+    document.getElementById('tepa').innerHTML = '';
+    document.getElementById('sahifa').innerHTML = '<div class="kirish"><div style="width:96px;height:112px">' + window.PK_PERSONAJ + '</div><h2>Assalomu alaykum!</h2><div>' + e(r.xato) + '</div>' +
+      (r.tgId ? '<div class="kichik">Telegram ID\'ingiz:</div><code>' + e(r.tgId) + '</code>' : '') + '</div>';
+  }
+
+  const SAHIFA_KODI = {};
+  async function yukla() {
+    const sahifa = (location.hash || '#bosh').slice(1);
+    const kod = SAHIFA_KODI[sahifa] ? sahifa : 'bosh';
+    tepa(kod, null);
+    const el = document.getElementById('sahifa');
+    el.innerHTML = '<div class="yuklanmoqda">Yuklanmoqda…</div>';
+    try {
+      const r = await api(kod);
+      if (!r.ok) {
+        if (r.tgId || /telegram|ruxsat|imzo/i.test(r.xato || '')) return kirishOynasi(r);
+        el.innerHTML = '<div class="xato">' + e(r.xato) + '</div>'; return;
+      }
+      holat.foydalanuvchi = r.foydalanuvchi;
+      if (r.foydalanuvchi.loyihalar.length === 1) holat.loyiha = r.foydalanuvchi.loyihalar[0];
+      tepa(kod, r);
+      el.innerHTML = SAHIFA_KODI[kod](r) + (r.xatolar && r.xatolar.length ? '<div class="xato" style="margin-top:20px"><b>Ba\'zi manbalar o\'qilmadi:</b><br>' + r.xatolar.map(e).join('<br>') + '</div>' : '') +
+        '<div class="kichik" style="margin-top:20px;text-align:center">Yangilangan: ' + e(r.vaqt) + ' · ma\'lumot 5 daqiqada yangilanadi</div>';
+      document.querySelectorAll('[data-davr]').forEach(b => b.onclick = () => { holat.davr = b.dataset.davr; yukla(); });
+      if (window.PK['ulash_' + kod]) window.PK['ulash_' + kod](r);
+    } catch (err) {
+      el.innerHTML = '<div class="xato">Ulanib bo\'lmadi: ' + e(err.message) + '</div>';
+    }
+  }
+
+  function davrTugmalari() {
+    return '<div class="davrlar">' + [['bugun', 'Bugun'], ['kecha', 'Kecha'], ['hafta', 'Hafta'], ['oy', 'Oy']]
+      .map(d => '<button data-davr="' + d[0] + '" class="' + (holat.davr === d[0] ? 'on' : '') + '">' + d[1] + '</button>').join('') + '</div>';
+  }
+
+  window.PK = {
+    e, fmt, qisqa, farq, holat, davrTugmalari,
+    sahifa(id, fn) { SAHIFA_KODI[id] = fn; },
+    boshla() {
+      if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor('#141823'); TG.setBackgroundColor('#F4F2ED'); } catch (x) { } }
+      window.addEventListener('hashchange', yukla);
+      yukla();
+    }
+  };
+})();

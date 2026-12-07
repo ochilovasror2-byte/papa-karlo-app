@@ -1,0 +1,43 @@
+// BOSH sahifa: 4 ta raqam, "Tasdiqingizni kutmoqda", "Diqqat talab qiladi", bugungi vazifalar, savol qatori.
+PK.sahifa('bosh', function (d) {
+  const { e, fmt, qisqa, farq, davrTugmalari } = PK;
+  const R = d.raqamlar;
+  const tF = farq(R.tushum.ozg), lF = farq(R.lid.ozg);
+  const oyMatn = R.oy.reja ? (R.oy.foiz !== null ? String(R.oy.foiz).replace('.', ',') + '% reja' : '') + ' · reja ' + qisqa(R.oy.reja) : (farq(R.oy.ozg).t ? farq(R.oy.ozg).t + ' o\'tgan oyga nisbatan' : '');
+  const raqam = (nom, qiy, farqMatn, klass) => '<div class="raqam"><div class="nom">' + e(nom) + '</div><div class="qiy">' + qiy + '</div><div class="farq ' + (klass || '') + '">' + e(farqMatn || '') + '</div></div>';
+  const kartalar =
+    raqam(d.davr.tur === 'bugun' ? 'Bugungi tushum' : 'Tushum', qisqa(R.tushum.qiymat), (tF.t ? tF.t + ' ' : '') + d.davr.solNom + ': ' + qisqa(R.tushum.oldingi), tF.k) +
+    raqam('Oy tushumi', qisqa(R.oy.qiymat), oyMatn, R.oy.foiz !== null ? '' : farq(R.oy.ozg).k) +
+    raqam('Yangi o\'quvchi / shartnoma', fmt(R.yangi.qiymat), 'oy boshidan: ' + fmt(R.yangi.oy)) +
+    raqam('Lidlar → natija', fmt(R.lid.qiymat) + ' → ' + fmt(R.lid.natija), (lF.t ? lF.t + ' · ' : '') + (R.lid.qiymat ? Math.round(R.lid.natija / R.lid.qiymat * 100) + '% konversiya' : ''), lF.k);
+
+  const diqqat = (d.diqqat || []).length
+    ? d.diqqat.map(x => '<div class="band"><span class="nuqta ' + (x.daraja === 'qizil' ? 'qizil' : '') + '"></span><div style="flex-grow:1">' + e(x.matn) + '</div></div>').join('')
+    : '<div class="bosh-quti">Hozircha muammo yo\'q.</div>';
+
+  const bajarildi = JSON.parse(localStorage.getItem('pk_vazifa_' + d.davr.bugun) || '{}');
+  const vazifalar = (d.vazifalar || []).length
+    ? d.vazifalar.map((v, i) => '<label class="band vazifa"><input type="checkbox" data-vazifa="' + i + '"' + (bajarildi[i] ? ' checked' : '') + '><span style="flex-grow:1">' + (v.kim ? '<span class="kim">' + e(v.kim) + '</span> — ' : '') + e(v.nima) + (v.muddat ? ' <span class="kichik">· ' + e(v.muddat) + '</span>' : '') + '</span></label>').join('') +
+      '<div class="kichik" style="padding:8px 0 10px">Manba: Karl\'ning oxirgi hisoboti</div>'
+    : '<div class="bosh-quti">Karl hisobotida bugungi vazifa yo\'q.</div>';
+
+  return '<div class="ikki">' +
+    '<div class="chap">' +
+      '<div class="bolim"><div class="sar"><h2>' + e(d.davr.nom) + '</h2>' + davrTugmalari() + '</div><div class="raqamlar">' + kartalar + '</div></div>' +
+      '<div class="bolim"><div class="sar"><h2>Tasdiqingizni kutmoqda</h2><span class="son">0 ta</span></div><div class="oq"><div class="bosh-quti">Papa Karlo takliflari 2-bosqichdan shu yerda chiqadi.</div></div></div>' +
+      '<div class="bolim"><div class="sar"><h2>Diqqat talab qiladi</h2><span class="son">' + (d.diqqat || []).length + ' ta</span></div><div class="oq">' + diqqat + '</div></div>' +
+    '</div>' +
+    '<div class="ong">' +
+      '<div class="bolim"><h2>Bugungi vazifalar</h2><div class="oq">' + vazifalar + '</div></div>' +
+      '<div class="sorov" title="2-bosqichda"><label for="savol" style="position:absolute;left:-9999px">Papa Karlo\'dan so\'rash</label><input id="savol" placeholder="Papa Karlo\'dan so\'rang… (tez orada)" disabled>' +
+        '<button class="mik" aria-label="Ovozli savol" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg></button></div>' +
+    '</div></div>';
+});
+
+PK.ulash_bosh = function (d) {
+  document.querySelectorAll('[data-vazifa]').forEach(c => c.onchange = () => {
+    const k = 'pk_vazifa_' + d.davr.bugun, o = JSON.parse(localStorage.getItem(k) || '{}');
+    o[c.dataset.vazifa] = c.checked;
+    localStorage.setItem(k, JSON.stringify(o));
+  });
+};
