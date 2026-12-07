@@ -68,26 +68,40 @@
   }
 
   const SAHIFA_KODI = {};
+  // ⚡ Tezlik: oxirgi javob telefonda saqlanadi — sahifa darhol chiziladi, keyin serverdan yangilanadi
+  const keshKalit = kod => 'pk_kesh_' + kod + '_' + holat.loyiha + '_' + holat.davr;
+  function chiz(kod, r, eski) {
+    holat.foydalanuvchi = r.foydalanuvchi;
+    if (r.foydalanuvchi.loyihalar.length === 1) holat.loyiha = r.foydalanuvchi.loyihalar[0];
+    tepa(kod, r);
+    document.getElementById('sahifa').innerHTML = SAHIFA_KODI[kod](r) + (r.xatolar && r.xatolar.length ? '<div class="xato" style="margin-top:20px"><b>Ba\'zi manbalar o\'qilmadi:</b><br>' + r.xatolar.map(e).join('<br>') + '</div>' : '') +
+      '<div class="kichik" style="margin-top:20px;text-align:center">' + (eski ? '⟳ Yangilanmoqda… (oxirgi: ' + e(r.vaqt) + ')' : 'Yangilangan: ' + e(r.vaqt) + ' · ma\'lumot 5 daqiqada yangilanadi') + '</div>';
+    document.querySelectorAll('[data-davr]').forEach(b => b.onclick = () => { holat.davr = b.dataset.davr; yukla(); });
+    if (window.PK['ulash_' + kod]) window.PK['ulash_' + kod](r);
+  }
+  let navbat = 0;
   async function yukla() {
     const sahifa = (location.hash || '#bosh').slice(1);
     const kod = SAHIFA_KODI[sahifa] ? sahifa : 'bosh';
-    tepa(kod, null);
+    const men = ++navbat;
     const el = document.getElementById('sahifa');
-    el.innerHTML = '<div class="yuklanmoqda">Yuklanmoqda…</div>';
+    let eski = null;
+    try { eski = JSON.parse(localStorage.getItem(keshKalit(kod)) || 'null'); } catch (x) { }
+    if (eski && eski.ok) chiz(kod, eski, true);
+    else { tepa(kod, null); el.innerHTML = '<div class="yuklanmoqda">Yuklanmoqda…</div>'; }
     try {
       const r = await api(kod);
+      if (men !== navbat) return;                       // foydalanuvchi boshqa sahifaga o'tib ketgan
       if (!r.ok) {
+        localStorage.removeItem(keshKalit(kod));
         if (r.tgId || /telegram|ruxsat|imzo/i.test(r.xato || '')) return kirishOynasi(r);
         el.innerHTML = '<div class="xato">' + e(r.xato) + '</div>'; return;
       }
-      holat.foydalanuvchi = r.foydalanuvchi;
-      if (r.foydalanuvchi.loyihalar.length === 1) holat.loyiha = r.foydalanuvchi.loyihalar[0];
-      tepa(kod, r);
-      el.innerHTML = SAHIFA_KODI[kod](r) + (r.xatolar && r.xatolar.length ? '<div class="xato" style="margin-top:20px"><b>Ba\'zi manbalar o\'qilmadi:</b><br>' + r.xatolar.map(e).join('<br>') + '</div>' : '') +
-        '<div class="kichik" style="margin-top:20px;text-align:center">Yangilangan: ' + e(r.vaqt) + ' · ma\'lumot 5 daqiqada yangilanadi</div>';
-      document.querySelectorAll('[data-davr]').forEach(b => b.onclick = () => { holat.davr = b.dataset.davr; yukla(); });
-      if (window.PK['ulash_' + kod]) window.PK['ulash_' + kod](r);
+      try { localStorage.setItem(keshKalit(kod), JSON.stringify(r)); } catch (x) { }
+      chiz(kod, r, false);
     } catch (err) {
+      if (men !== navbat) return;
+      if (eski && eski.ok) { const k = document.querySelector('#sahifa > .kichik:last-child'); if (k) k.textContent = 'Internet yo\'q — oxirgi saqlangan ma\'lumot (' + eski.vaqt + ')'; return; }
       el.innerHTML = '<div class="xato">Ulanib bo\'lmadi: ' + e(err.message) + '</div>';
     }
   }
