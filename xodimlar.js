@@ -9,8 +9,9 @@ PK.sahifa('xodimlar', function (d) {
   const tugma = (x, l, nom) => '<button class="chip' + (tanlov(x) === l && x.holat === 'faol' ? ' on' : '') + '" data-xodim="' + e(x.tgId) + '" data-l="' + l + '">' + nom + '</button>';
   const karta = x => '<div class="band xodim" style="flex-direction:column;align-items:stretch;gap:8px">' +
       '<div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + e(x.ism) + '</b>' + (x.username ? ' <span class="kichik">' + e(x.username) + '</span>' : '') +
-        '<div class="kichik">' + e(HOLAT[x.holat] || x.holat) + ' · ' + e(loy(x)) + (x.holat === 'kutmoqda' && x.sana ? ' · ' + e(x.sana) : '') + '</div></div></div>' +
+        '<div class="kichik">' + e(HOLAT[x.holat] || x.holat) + ' · ' + e(loy(x)) + (x.holat === 'kutmoqda' && x.sana ? ' · ' + e(x.sana) : '') + (x.moliya && x.rol !== 'egasi' ? ' · 💰 oyliklarni ko\'radi' : '') + '</div></div></div>' +
       (x.rol === 'egasi' ? '' : '<div class="chiplar">' + tugma(x, '5skills', '🟦 5skills') + tugma(x, 'jis', '🟩 JIS') + tugma(x, 'ikki', 'Ikkalasi') +
+        (x.holat === 'faol' && x.s5 ? '<button class="chip' + (x.moliya ? ' on' : '') + '" data-xodim="' + e(x.tgId) + '" data-l="ozgarmasin" data-oylik="' + (x.moliya ? '0' : '1') + '">💰 Oylik ' + (x.moliya ? 'ochiq' : 'yopiq') + '</button>' : '') +
         (x.holat === 'kutmoqda' ? '<button class="chip" data-xodim="' + e(x.tgId) + '" data-l="rad">❌ Rad</button>'
           : x.holat === 'faol' ? '<button class="chip" data-xodim="' + e(x.tgId) + '" data-l="yoq">O\'chirish</button>' : '') + '</div>') +
     '</div>';
@@ -18,7 +19,7 @@ PK.sahifa('xodimlar', function (d) {
   return '<div class="kontent">' +
     '<div class="bolim"><div class="sar"><h2>Xodimlar</h2><span class="son">' + L.filter(x => x.holat === 'faol').length + ' ta faol' + (kut ? ' · ' + kut + ' ta kutmoqda' : '') + '</span></div>' +
       '<div class="kichik">Yangi xodim qo\'shish: u Papa Karlo botini ochib /start bossin. So\'rov shu yerda va Telegram\'da tugmalar bilan chiqadi. ' +
-      'Chatda ham "Mansur akaga JIS\'ni och" deb yozish mumkin. Oylik va xarajatlarni faqat siz ko\'rasiz.</div></div>' +
+      'Chatda ham "Mansur akaga JIS\'ni och" deb yozish mumkin. Oylik va xarajatlarni faqat siz va "💰 Oylik ochiq" qilingan xodimlar ko\'radi (5skills).</div></div>' +
     '<div id="k-xabar"></div>' +
     '<div class="oq">' + (L.length ? L.map(karta).join('') : '<div class="bosh-quti">Hali hech kim yo\'q.</div>') + '</div>' +
   '</div>';
@@ -31,7 +32,7 @@ PK.ulash_xodimlar = function () {
     if (b.dataset.l === 'yoq' && !confirm('Kirishni o\'chirasizmi?')) return;
     document.querySelectorAll('[data-xodim]').forEach(t => t.disabled = true);
     try {
-      const r = await PK.api('xodim_ruxsat', { id: b.dataset.xodim, l: b.dataset.l });
+      const r = await PK.api('xodim_ruxsat', Object.assign({ id: b.dataset.xodim, l: b.dataset.l }, b.dataset.oylik ? { oylik: b.dataset.oylik } : {}));
       if (!r.ok) throw new Error(r.xato);
       x.innerHTML = '<div class="bosh-quti">✅ ' + e(r.matn) + '</div>';
     } catch (err) { x.innerHTML = '<div class="xato">' + e(err.message) + '</div>'; }
