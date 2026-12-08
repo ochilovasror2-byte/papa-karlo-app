@@ -143,3 +143,7 @@ a.havola{color:inherit;text-decoration:none}
 .tahlil-matn{font-size:14px;line-height:1.6;margin-top:6px}
 .manbalar{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--ajrat);padding-top:10px;margin-top:6px;font-size:12px}
 .manbalar a{color:var(--yashil);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Kompyuter: katta ekranda hammasi kattaroq (telefon o'zgarmaydi) */
+@media (min-width:1280px){html{zoom:1.15}}
+@media (min-width:1600px){html{zoom:1.3}}
+@media (min-width:2200px){html{zoom:1.5}}
