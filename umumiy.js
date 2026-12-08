@@ -51,8 +51,8 @@
       '<div class="salom">' +
         (katta ? '<div class="matnlar"><div class="sana">' + KUNLAR[bugun.getDay()] + ', ' + bugun.getDate() + '-' + OYLAR[bugun.getMonth()] + '</div>' +
           '<h1>' + salom() + (ism ? ', ' + e(ism) : '') + '</h1><div class="izoh">' + e(izoh) + '</div></div>'
-          : '<button class="personaj" data-chat style="width:44px;height:51px" aria-label="Papa Karlo bilan suhbat">' + window.PK_PERSONAJ + '</button><div style="font-size:18px;font-weight:800;flex-grow:1">Papa Karlo</div>') +
-        (katta ? '<button class="personaj" data-chat style="width:96px;height:112px" aria-label="Papa Karlo bilan suhbat">' + window.PK_PERSONAJ + '</button>' : '') +
+          : '<button class="personaj" data-chat style="width:48px;height:48px" aria-label="Papa Karlo bilan suhbat">' + window.PK_PERSONAJ + '</button><div style="font-size:18px;font-weight:800;flex-grow:1">Papa Karlo</div>') +
+        (katta ? '<button class="personaj katta" data-chat style="width:112px;height:112px" aria-label="Papa Karlo bilan suhbat">' + window.PK_PERSONAJ + '</button>' : '') +
       '</div>' +
       '<div class="qator"><div class="chiplar">' + loyihalar.map(l => '<button class="chip' + (holat.loyiha === l.id ? ' on' : '') + '" data-loyiha="' + l.id + '">' + e(l.nom) + '</button>').join('') + '</div>' +
         (katta ? '<button class="audio" disabled title="2-bosqichda"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span><b>Kunlik audio brifing</b><small>tez orada</small></span></button>' : '') +
@@ -65,7 +65,7 @@
 
   function kirishOynasi(r) {
     document.getElementById('tepa').innerHTML = '';
-    document.getElementById('sahifa').innerHTML = '<div class="kirish"><div style="width:96px;height:112px">' + window.PK_PERSONAJ + '</div><h2>Assalomu alaykum!</h2><div>' + e(r.xato) + '</div>' +
+    document.getElementById('sahifa').innerHTML = '<div class="kirish"><div style="width:112px;height:112px">' + window.PK_PERSONAJ + '</div><h2>Assalomu alaykum!</h2><div>' + e(r.xato) + '</div>' +
       (r.tgId ? '<div class="kichik">Telegram ID\'ingiz:</div><code>' + e(r.tgId) + '</code>' : '') + '</div>';
   }
 

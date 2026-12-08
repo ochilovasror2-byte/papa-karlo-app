@@ -19,7 +19,7 @@
     const el = document.getElementById('xabarlar');
     if (!el) return;
     el.innerHTML = xabarlar.length ? xabarlar.map(pufak).join('')
-      : '<div class="chat-salom"><div style="width:72px;height:84px">' + window.PK_PERSONAJ + '</div><b>Assalomu alaykum!</b><span>Loyihalar bo\'yicha istalgan savolni bering: tushum, reja, lidlar, qarzlar, davomat, sotuvchilar.</span></div>';
+      : '<div class="chat-salom"><div class="personaj katta" style="width:96px;height:96px">' + window.PK_PERSONAJ + '</div><b>Assalomu alaykum!</b><span>Loyihalar bo\'yicha istalgan savolni bering: tushum, reja, lidlar, qarzlar, davomat, sotuvchilar.</span></div>';
     el.querySelectorAll('[data-qayta]').forEach(b => b.onclick = () => { const x = xabarlar.pop(); xabarlar.pop(); yubor(x.savol); });
     window.scrollTo(0, document.body.scrollHeight);
   }
@@ -35,6 +35,7 @@
     xabarlar.push({ kim: 'men', matn: matn, vaqt: new Date().toTimeString().slice(0, 5) });
     xabarlar.push({ kim: 'kutish' });
     chizRoyxat(); tugmalar();
+    document.body.classList.add('oylayapti');
     // kutish paytida server nima qilayotganini so'rab turamiz
     const kut = xabarlar[xabarlar.length - 1], boshVaqt = Date.now();
     const kuzat = setInterval(async () => {
@@ -62,6 +63,7 @@
       xabarlar.push({ kim: 'xato', matn: 'Ulanib bo\'lmadi: ' + err.message, savol: matn });
     }
     band = false;
+    document.body.classList.remove('oylayapti');
     saqla(); chizRoyxat(); tugmalar();
   }
 
