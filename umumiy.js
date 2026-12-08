@@ -5,7 +5,7 @@
   const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
   const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
   const SAHIFALAR = [
-    { id: 'bosh', nom: 'Bosh' }, { id: 'marketing', nom: 'Marketing', keyin: true }, { id: 'kontent', nom: 'Kontent', keyin: true },
+    { id: 'bosh', nom: 'Bosh' }, { id: 'marketing', nom: 'Marketing', keyin: true }, { id: 'kontent', nom: 'Kontent' },
     { id: 'tahlil', nom: 'Tahlil', keyin: true }, { id: 'hisobot', nom: 'Hisobot' }
   ];
   const holat = { loyiha: localStorage.getItem('pk_loyiha') || 'hammasi', davr: 'bugun', foydalanuvchi: null, oxirgi: null };
@@ -115,7 +115,7 @@
   }
 
   window.PK = {
-    e, fmt, qisqa, farq, holat, davrTugmalari, api, kirishOynasi,
+    e, fmt, qisqa, farq, holat, davrTugmalari, api, kirishOynasi, yangila: () => yukla(),
     sahifa(id, fn) { SAHIFA_KODI[id] = fn; },
     boshla() {
       if (TG) {
