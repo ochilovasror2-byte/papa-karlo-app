@@ -1,0 +1,101 @@
+// MARKETING sahifasi: reklama formalari/manbalari, auditoriya, lid vaqti, operator tezligi, byudjet, Papa Karlo xulosasi.
+// Meta kabineti hali ulanmagan — ma'lumot lidlar jadvalidan.
+PK.sahifa('marketing', function (d) {
+  const { e, fmt } = PK;
+  const D = d.davr.tur;
+  const davrlar = '<div class="davrlar">' + [['hafta', 'Hafta'], ['oy', 'Oy'], ['otgan', 'O\'tgan oy'], ['3oy', '3 oy']]
+    .map(x => '<button data-davr="' + x[0] + '" class="' + (D === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+  const usd = n => n === null || n === undefined ? '—' : '$' + (Math.round(n * 100) / 100).toString();
+  const bar = (foiz, past) => '<div style="display:flex;align-items:center;gap:8px"><div class="chiziqcha"><div style="width:' + Math.min(100, foiz) + '%' + (past ? ';background:var(--qizil)' : '') + '"></div></div><b style="width:36px;text-align:right">' + foiz + '%</b></div>';
+  const kpi = (nom, qiy, izoh, kl) => '<div><div class="nom">' + e(nom) + '</div><div class="qiy">' + qiy + '</div><div class="farq ' + (kl || '') + '">' + e(izoh || '') + '</div></div>';
+
+  const ustunlar = (arr, nomlar, eng) => {
+    const max = Math.max(1, ...arr);
+    return '<div class="ustunlar">' + arr.map((v, i) => '<div class="ust" title="' + e(nomlar[i]) + ': ' + v + '"><div class="ust-b' + (i === eng ? ' eng' : '') + '" style="height:' + Math.round(v / max * 100) + '%"></div><span>' + e(nomlar[i]) + '</span></div>').join('') + '</div>';
+  };
+
+  const loyihalar = d.loyihalar.map(L => {
+    const J = L.jami, jis = L.loyiha === 'jis', B = L.byudjet;
+    const natNom = jis ? 'Keldi / shartnoma' : '"Keladi"';
+    let h = '<div class="karta"><div class="bosh"><div class="belgi"></div><h2 style="flex-grow:1">' + e(L.nom) + '</h2><span class="son">' + e(d.davr.nom) + '</span></div><div class="kpi">' +
+      kpi('Lidlar', fmt(J.lid), J.yangi ? J.yangi + ' tasi holatsiz' : '', J.yangi ? 'past' : '') +
+      kpi(natNom, fmt(J.natija), J.konv + '% konversiya') +
+      kpi(jis ? 'Shartnoma' : 'Yangi o\'quvchi', fmt(L.yangiOquvchi), !jis && J.oquvchi !== null ? 'lidlardan: ' + J.oquvchi + ' (' + J.oquvchiFoiz + '%)' : '') +
+      kpi('Reklama byudjeti', B.summa !== null ? usd(B.summa) : '—', B.summa !== null ? 'lid ' + usd(B.lidNarxi) + ' · o\'quvchi ' + usd(B.oquvchiNarxi) : (B.oylar.length ? 'kiritilmagan' : 'oy tanlang'), B.summa === null ? 'past' : '') +
+      '</div>' +
+      (d.egasi && B.oylar.length ? '<form class="byudjet" data-loyiha="' + e(L.loyiha) + '"><label class="kichik">Reklama xarajati ($):</label>' +
+        '<select name="oy">' + B.oylar.slice().reverse().map(o => '<option value="' + String(o).slice(0, 4) + '-' + String(o).slice(4) + '">' + String(o).slice(0, 4) + '-' + String(o).slice(4) + '</option>').join('') + '</select>' +
+        '<input name="s" inputmode="decimal" placeholder="masalan 300" required><button class="knopka" type="submit" style="padding:0 12px">Saqlash</button></form>' : '') +
+      '</div>';
+
+    // Formalar / manbalar
+    if (L.kanallar.length) {
+      h += '<div class="karta"><h2 style="font-size:17px">' + (jis ? 'Reklama manbalari' : 'Reklama formalari') + '</h2><div class="jadval"><table><thead><tr><th>' + (jis ? 'Manba' : 'Forma') + '</th><th class="r">Lid</th>' +
+        (jis ? '<th class="r">Probni</th><th class="r">Keldi</th><th class="r">Shartnoma</th><th class="r">Rad</th>'
+          : '<th class="r">Keladi</th><th class="r">O\'quvchi</th><th class="r">Rad</th><th class="r">Ko\'tarmadi</th><th style="width:130px">Konversiya</th>') + '</tr></thead><tbody>' +
+        (jis ? L.voronka.map(k => '<tr><td style="font-weight:700">' + e(k.nom) + '</td><td class="r">' + k.lid + '</td><td class="r">' + k.probni + '</td><td class="r">' + k.keldi + '</td><td class="r"><b>' + k.shartnoma + '</b></td><td class="r">' + k.rad + '</td></tr>').join('')
+          : L.kanallar.map(k => '<tr><td style="font-weight:700">' + e(k.nom) + '</td><td class="r">' + k.lid + '</td><td class="r">' + k.natija + '</td><td class="r"><b>' + (k.oquvchi === null ? '—' : k.oquvchi) + '</b></td><td class="r">' + k.rad + '</td><td class="r">' + k.kotarmadi + '</td><td>' + bar(k.konv, k.lid >= 10 && k.konv < 10) + '</td></tr>').join('')) +
+        '</tbody></table></div>' + (!jis ? '<div class="kichik">O\'quvchi — lid telefoni "Keldi" ro\'yxatida bor (haqiqatan o\'qishga kelgan).</div>' : '') + '</div>';
+    }
+
+    // Auditoriya
+    const royxat = (sarlavha, arr) => arr.length ? '<div class="karta"><h2 style="font-size:17px">' + sarlavha + '</h2><div class="royxat">' +
+      arr.map(x => '<div style="display:grid;grid-template-columns:1fr 70px 150px;gap:8px;align-items:center"><span>' + e(x.nom) + '</span><span class="kichik" style="text-align:right">' + x.lid + ' lid</span>' + bar(x.konv) + '</div>').join('') + '</div></div>' : '';
+    const auditoriya = royxat('Yosh bo\'yicha', L.yosh) + royxat('Daraja bo\'yicha', L.daraja);
+
+    // Vaqt
+    const sNom = Array.from({ length: 24 }, (_, i) => String(i));
+    const kNom = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+    const engS = L.soatlar.indexOf(Math.max(...L.soatlar)), engK = L.kunlar.indexOf(Math.max(...L.kunlar));
+    const vaqt = L.jami.lid ? '<div class="karta"><h2 style="font-size:17px">Lidlar qachon keladi</h2>' +
+      (L.soatlar.some(Boolean) ? '<div class="kichik">Soat bo\'yicha (eng ko\'p: ' + engS + ':00)</div>' + ustunlar(L.soatlar, sNom, engS) : '') +
+      '<div class="kichik">Hafta kunlari (eng ko\'p: ' + kNom[engK] + ')</div>' + ustunlar(L.kunlar, kNom, engK) + '</div>' : '';
+
+    const A = L.aloqa;
+    const aloqa = A ? '<div class="karta"><h2 style="font-size:17px">Operatorlar tezligi</h2><div class="kpi">' +
+      kpi('Shu kuni gaplashildi', A.shuKuni + '%', '', A.shuKuni < 70 ? 'past' : 'yuq') +
+      kpi('O\'rtacha', (A.ortacha === null ? '—' : String(A.ortacha).replace('.', ',')) + ' kun', '') +
+      kpi('2+ kun kechikkan', fmt(A.kech) + ' ta', '', A.kech ? 'past' : '') + '</div></div>' : '';
+
+    const ok = L.oquvchiKanal.length ? '<div class="karta"><h2 style="font-size:17px">Yangi o\'quvchilar qayerdan keldi</h2><div class="royxat">' +
+      L.oquvchiKanal.map(x => '<div><span>' + e(x.nom) + '</span><b>' + x.soni + '</b></div>').join('') + '</div></div>' : '';
+
+    return h + '<div class="panjara">' + auditoriya + aloqa + ok + '</div>' + vaqt;
+  }).join('');
+
+  const egasi = d.egasi;
+  const xulosa = '<div class="xulosa"><div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:17px;flex-grow:1">Papa Karlo: marketolog xulosasi</h2>' +
+    (egasi ? '<button class="knopka" id="mXulosaYoz" style="padding:0 12px">Yozdirish</button>' : '') + '</div>' +
+    '<div id="mXulosa" class="kichik" style="color:var(--och)">' + (egasi ? 'Qaysi reklama ishlayapti, qaysi birini to\'xtatish va kimga reklama berish kerakligini yozadi (~20 s).' : 'Xulosani Asror yozdiradi.') + '</div></div>';
+  const meta = '<div class="karta"><h2 style="font-size:17px">Meta reklama kabineti</h2><div class="kichik">Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.</div></div>';
+
+  return '<div style="display:flex;flex-direction:column;gap:20px">' +
+    '<div class="qator"><div style="flex-grow:1"><h1 style="margin:0;font-size:26px;font-weight:800">Marketing</h1><div class="kichik">' + e(d.davr.nom) + ' · ' + d.loyihalar.map(l => e(l.nom)).join(' va ') + '</div></div>' + davrlar + '</div>' +
+    '<div class="ikki"><div class="chap" style="display:flex;flex-direction:column;gap:16px">' + loyihalar + '</div><div class="ong">' + xulosa + meta + '</div></div></div>';
+});
+
+PK.ulash_marketing = function (d) {
+  const { e } = PK;
+  const el = document.getElementById('mXulosa'), btn = document.getElementById('mXulosaYoz');
+  const bezak = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const chiz = x => { el.className = 'xulosa-matn'; el.innerHTML = bezak(x.matn) + '<div class="kichik" style="color:var(--och);margin-top:8px">' + e(x.davr) + ' · yozildi ' + e(x.vaqt) + '</div>'; if (btn) btn.textContent = 'Yangilash'; };
+  PK.api('marketing_xulosa', { d: d.davr.tur }).then(r => { if (r.ok && r.xulosa && document.body.contains(el)) chiz(r.xulosa); }).catch(() => { });
+  if (btn) btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Yozyapti…';
+    try {
+      const r = await PK.api('marketing_xulosa', { d: d.davr.tur, y: '1' });
+      if (!r.ok) throw new Error(r.xato);
+      if (document.body.contains(el)) chiz(r.xulosa);
+    } catch (err) { el.innerHTML = '<span style="color:#F2B8A0">' + e(err.message) + '</span>'; btn.textContent = 'Qayta urinish'; }
+    btn.disabled = false;
+  };
+  document.querySelectorAll('form.byudjet').forEach(f => f.onsubmit = async ev => {
+    ev.preventDefault();
+    const b = f.querySelector('button'); b.disabled = true; b.textContent = 'Saqlanmoqda…';
+    try {
+      const r = await PK.api('reklama_yoz', { p: f.dataset.loyiha, oy: f.oy.value, s: f.s.value });
+      if (!r.ok) throw new Error(r.xato);
+      PK.yangila();
+    } catch (err) { b.disabled = false; b.textContent = 'Saqlash'; alert(err.message); }
+  });
+};

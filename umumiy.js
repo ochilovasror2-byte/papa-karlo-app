@@ -5,7 +5,7 @@
   const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
   const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
   const SAHIFALAR = [
-    { id: 'bosh', nom: 'Bosh' }, { id: 'marketing', nom: 'Marketing', keyin: true }, { id: 'kontent', nom: 'Kontent' },
+    { id: 'bosh', nom: 'Bosh' }, { id: 'marketing', nom: 'Marketing' }, { id: 'kontent', nom: 'Kontent' },
     { id: 'tahlil', nom: 'Tahlil' }, { id: 'hisobot', nom: 'Hisobot' }
   ];
   const holat = { loyiha: localStorage.getItem('pk_loyiha') || 'hammasi', davr: 'bugun', foydalanuvchi: null, oxirgi: null };
