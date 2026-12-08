@@ -135,3 +135,11 @@ form.sorov{margin:0}
 .post-matn{background:var(--fon);border-radius:12px;padding:10px 12px;white-space:normal}
 .nusxa{border:none;background:transparent;color:var(--yashil);font-weight:800;font-size:12px}
 .ss-eslatma{background:#FDF3E1;color:#8A5A12;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}
+/* Bosh: tasdiq havolalari; Hisobot: xulosa; Tahlil */
+a.havola{color:inherit;text-decoration:none}
+.xulosa-matn{font-size:13px;line-height:1.6;color:var(--och2)}.xulosa-matn b{color:var(--fon)}
+.k-karta.tahlil summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.k-karta.tahlil summary::-webkit-details-marker{display:none}
+.tahlil-matn{font-size:14px;line-height:1.6;margin-top:6px}
+.manbalar{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--ajrat);padding-top:10px;margin-top:6px;font-size:12px}
+.manbalar a{color:var(--yashil);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -6,7 +6,7 @@
   const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
   const SAHIFALAR = [
     { id: 'bosh', nom: 'Bosh' }, { id: 'marketing', nom: 'Marketing', keyin: true }, { id: 'kontent', nom: 'Kontent' },
-    { id: 'tahlil', nom: 'Tahlil', keyin: true }, { id: 'hisobot', nom: 'Hisobot' }
+    { id: 'tahlil', nom: 'Tahlil' }, { id: 'hisobot', nom: 'Hisobot' }
   ];
   const holat = { loyiha: localStorage.getItem('pk_loyiha') || 'hammasi', davr: 'bugun', foydalanuvchi: null, oxirgi: null };
 

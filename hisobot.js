@@ -50,8 +50,11 @@ PK.sahifa('hisobot', function (d) {
       q.royxat.map(x => '<div><span>' + e(x.ism) + (x.guruh ? ' <span class="kichik">· ' + e(x.guruh) + '</span>' : '') + '</span><b>' + fmt(x.summa) + '</b></div>').join('') + '</div></details>' : '') + '</div>').join('');
 
   const X = d.xulosa || {}, hs = X.kunlik || X.haftalik;
-  const xulosa = '<div class="xulosa"><h2 style="font-size:17px">Papa Karlo xulosasi</h2>' +
-    (hs ? '<pre>' + e(hs.matn) + '</pre><div class="kichik" style="color:var(--och)">Hozircha Karl\'ning oxirgi ' + (hs.turi === 'kunlik' ? 'kunlik' : 'haftalik') + ' hisoboti. 2-bosqichdan Papa Karlo o\'zi yozadi.</div>' : '<div class="kichik" style="color:var(--och)">Karl hisoboti hali yo\'q.</div>') + '</div>';
+  const egasi = d.foydalanuvchi && d.foydalanuvchi.rol === 'egasi';
+  const xulosa = '<div class="xulosa"><div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:17px;flex-grow:1">Papa Karlo xulosasi</h2>' +
+      (egasi ? '<button class="knopka" id="xulosaYoz" style="padding:0 12px">Yozdirish</button>' : '') + '</div>' +
+    '<div id="pkXulosa" class="kichik" style="color:var(--och)">' + (egasi ? 'Papa Karlo shu hisobot bo\'yicha sabab va takliflarni yozadi (~15 s).' : 'Xulosani Asror yozdiradi.') + '</div>' +
+    (hs ? '<details><summary class="kichik" style="color:var(--och);cursor:pointer">Karl\'ning oxirgi ' + (hs.turi === 'kunlik' ? 'kunlik' : 'haftalik') + ' hisoboti</summary><pre style="margin-top:8px">' + e(hs.matn) + '</pre></details>' : '') + '</div>';
   const jadval = '<div class="karta"><h2 style="font-size:17px">Hisobot qachon keladi</h2><div class="royxat">' + d.jadval.map(j => '<div><span><b>' + e(j.nom) + '</b></span><span class="kichik">' + e(j.vaqt) + '</span></div>').join('') + '</div></div>';
 
   return '<div style="display:flex;flex-direction:column;gap:20px">' +
@@ -61,3 +64,20 @@ PK.sahifa('hisobot', function (d) {
       '<div class="panjara">' + davomat + qarz + '</div></div>' +
     '<div class="ong">' + xulosa + jadval + '</div></div></div>';
 });
+
+PK.ulash_hisobot = function (d) {
+  const { e } = PK;
+  const el = document.getElementById('pkXulosa'), btn = document.getElementById('xulosaYoz');
+  const bezak = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const chiz = x => { el.className = 'xulosa-matn'; el.innerHTML = bezak(x.matn) + '<div class="kichik" style="color:var(--och);margin-top:8px">' + e(x.davr) + ' · yozildi ' + e(x.vaqt) + '</div>'; if (btn) btn.textContent = 'Yangilash'; };
+  PK.api('xulosa').then(r => { if (r.ok && r.xulosa && document.body.contains(el)) chiz(r.xulosa); }).catch(() => { });
+  if (btn) btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Yozyapti…';
+    try {
+      const r = await PK.api('xulosa', { y: '1' });
+      if (!r.ok) throw new Error(r.xato);
+      if (document.body.contains(el)) chiz(r.xulosa);
+    } catch (err) { el.innerHTML = '<span style="color:#F2B8A0">' + e(err.message) + '</span>'; btn.textContent = 'Qayta urinish'; }
+    btn.disabled = false;
+  };
+};

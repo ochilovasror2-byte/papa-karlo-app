@@ -15,6 +15,13 @@ PK.sahifa('bosh', function (d) {
     ? d.diqqat.map(x => '<div class="band"><span class="nuqta ' + (x.daraja === 'qizil' ? 'qizil' : '') + '"></span><div style="flex-grow:1">' + e(x.matn) + '</div></div>').join('')
     : '<div class="bosh-quti">Hozircha muammo yo\'q.</div>';
 
+  const TUR = { reels: 'Reels', post: 'Post', stories: 'Stories' };
+  const tk = d.tasdiqKutmoqda || [];
+  const tasdiq = tk.length
+    ? tk.map(x => '<a class="band havola" href="#kontent"><span class="nuqta"></span><div style="flex-grow:1"><b>' + e(TUR[x.tur] || x.tur) + ' ssenariysi:</b> ' + e(x.mavzu) +
+        ' <span class="kichik">· ' + e(x.loyiha === 'jis' ? 'JIS' : x.loyiha) + ', ' + e(x.sana.slice(8) + '.' + x.sana.slice(5, 7)) + '</span></div><span class="kichik">›</span></a>').join('')
+    : '<div class="bosh-quti">Hozircha tasdiq kutayotgan narsa yo\'q.</div>';
+
   const bajarildi = JSON.parse(localStorage.getItem('pk_vazifa_' + d.davr.bugun) || '{}');
   const vazifalar = (d.vazifalar || []).length
     ? d.vazifalar.map((v, i) => '<label class="band vazifa"><input type="checkbox" data-vazifa="' + i + '"' + (bajarildi[i] ? ' checked' : '') + '><span style="flex-grow:1">' + (v.kim ? '<span class="kim">' + e(v.kim) + '</span> — ' : '') + e(v.nima) + (v.muddat ? ' <span class="kichik">· ' + e(v.muddat) + '</span>' : '') + '</span></label>').join('') +
@@ -24,7 +31,7 @@ PK.sahifa('bosh', function (d) {
   return '<div class="ikki">' +
     '<div class="chap">' +
       '<div class="bolim"><div class="sar"><h2>' + e(d.davr.nom) + '</h2>' + davrTugmalari() + '</div><div class="raqamlar">' + kartalar + '</div></div>' +
-      '<div class="bolim"><div class="sar"><h2>Tasdiqingizni kutmoqda</h2><span class="son">0 ta</span></div><div class="oq"><div class="bosh-quti">Papa Karlo takliflari 2-bosqichdan shu yerda chiqadi.</div></div></div>' +
+      '<div class="bolim"><div class="sar"><h2>Tasdiqingizni kutmoqda</h2><span class="son">' + tk.length + ' ta</span></div><div class="oq">' + tasdiq + '</div></div>' +
       '<div class="bolim"><div class="sar"><h2>Diqqat talab qiladi</h2><span class="son">' + (d.diqqat || []).length + ' ta</span></div><div class="oq">' + diqqat + '</div></div>' +
     '</div>' +
     '<div class="ong">' +
