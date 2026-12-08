@@ -57,7 +57,7 @@
       '<div class="qator"><div class="chiplar">' + loyihalar.map(l => '<button class="chip' + (holat.loyiha === l.id ? ' on' : '') + '" data-loyiha="' + l.id + '">' + e(l.nom) + '</button>').join('') + '</div>' +
         (katta ? '<button class="audio" disabled title="2-bosqichda"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span><b>Kunlik audio brifing</b><small>tez orada</small></span></button>' : '') +
       '</div>' +
-      '<nav class="menyu" aria-label="Bo\'limlar">' + SAHIFALAR.map(s => '<a href="#' + s.id + '" class="' + (s.id === sahifa ? 'on' : '') + (s.keyin ? ' keyin' : '') + '"' + (s.id === sahifa ? ' aria-current="page"' : '') + (s.keyin ? ' aria-disabled="true" title="Keyingi bosqichda"' : '') + '>' + s.nom + '</a>').join('') + '</nav>';
+      '<nav class="menyu" aria-label="Bo\'limlar">' + SAHIFALAR.concat(f.rol === 'egasi' ? [{ id: 'xodimlar', nom: 'Xodimlar' }] : []).map(s => '<a href="#' + s.id + '" class="' + (s.id === sahifa ? 'on' : '') + (s.keyin ? ' keyin' : '') + '"' + (s.id === sahifa ? ' aria-current="page"' : '') + (s.keyin ? ' aria-disabled="true" title="Keyingi bosqichda"' : '') + '>' + s.nom + '</a>').join('') + '</nav>';
     document.querySelectorAll('[data-loyiha]').forEach(b => b.onclick = () => { holat.loyiha = b.dataset.loyiha; localStorage.setItem('pk_loyiha', holat.loyiha); yukla(); });
     document.querySelectorAll('#tepa [data-chat]').forEach(b => b.onclick = () => { location.hash = '#chat'; });
     if (TG && TG.BackButton) { try { sahifa === 'chat' ? TG.BackButton.show() : TG.BackButton.hide(); } catch (x) { } }
@@ -66,7 +66,14 @@
   function kirishOynasi(r) {
     document.getElementById('tepa').innerHTML = '';
     document.getElementById('sahifa').innerHTML = '<div class="kirish"><div style="width:112px;height:112px">' + window.PK_PERSONAJ + '</div><h2>Assalomu alaykum!</h2><div>' + e(r.xato) + '</div>' +
-      (r.tgId ? '<div class="kichik">Telegram ID\'ingiz:</div><code>' + e(r.tgId) + '</code>' : '') + '</div>';
+      (r.tgId ? '<div class="kichik">Telegram ID\'ingiz:</div><code>' + e(r.tgId) + '</code>' : '') +
+      (r.sorov ? '<button class="knopka asosiy" id="sorovTugma" style="margin-top:12px">Asrordan ruxsat so\'rash</button><div class="kichik" id="sorovXabar"></div>' : '') + '</div>';
+    const t = document.getElementById('sorovTugma');
+    if (t) t.onclick = async () => {
+      t.disabled = true; t.textContent = 'Yuborilmoqda…';
+      try { const s = await api('sorov'); document.getElementById('sorovXabar').textContent = s.matn || s.xato || ''; t.textContent = 'Yuborildi'; }
+      catch (x) { t.disabled = false; t.textContent = 'Asrordan ruxsat so\'rash'; document.getElementById('sorovXabar').textContent = 'Ulanib bo\'lmadi'; }
+    };
   }
 
   const SAHIFA_KODI = {};
