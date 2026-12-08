@@ -2,7 +2,7 @@
 // Yangi odam botda /start bosadi yoki Mini App'da "Ruxsat so'rash" ni bosadi — shu yerda "Kutmoqda" bo'lib chiqadi.
 PK.sahifa('xodimlar', function (d) {
   const { e } = PK;
-  const L = d.xodimlar || [];
+  const L = d.xodimlar || [], Q = d.qurilmalar || [];
   const HOLAT = { kutmoqda: 'Ruxsat kutmoqda', faol: 'Faol', ochirilgan: 'O\'chirilgan', rad: 'Rad etilgan', egasi: 'Egasi' };
   const loy = x => x.rol === 'egasi' ? '5skills va JIS' : x.s5 && x.jis ? '5skills va JIS' : x.s5 ? '5skills' : x.jis ? 'JIS' : '—';
   const tanlov = x => x.s5 && x.jis ? 'ikki' : x.s5 ? '5skills' : x.jis ? 'jis' : '';
@@ -22,11 +22,23 @@ PK.sahifa('xodimlar', function (d) {
       'Chatda ham "Mansur akaga JIS\'ni och" deb yozish mumkin. Oylik va xarajatlarni faqat siz va "💰 Oylik ochiq" qilingan xodimlar ko\'radi (5skills).</div></div>' +
     '<div id="k-xabar"></div>' +
     '<div class="oq">' + (L.length ? L.map(karta).join('') : '<div class="bosh-quti">Hali hech kim yo\'q.</div>') + '</div>' +
+    '<div class="bolim" style="margin-top:20px"><div class="sar"><h2>Kirgan qurilmalar</h2><span class="son">' + Q.length + ' ta</span></div>' +
+      '<div class="kichik">Telegram\'siz (rabochiy stoldagi ilova orqali) kirgan telefonlar. Har biri 30 kun amal qiladi.</div></div>' +
+    '<div class="oq">' + (Q.length ? Q.map(q => '<div class="band" style="justify-content:space-between;gap:8px"><div><b>' + e(q.ism) + '</b> · ' + e(q.qurilma) +
+        '<div class="kichik">Kirgan: ' + e(q.sana) + ' · muddati: ' + e(q.muddat) + '</div></div>' +
+        '<button class="chip" data-qurilma="' + e(q.id) + '">Chiqarish</button></div>').join('') : '<div class="bosh-quti">Hali yo\'q.</div>') + '</div>' +
   '</div>';
 });
 
 PK.ulash_xodimlar = function () {
   const { e } = PK;
+  document.querySelectorAll('[data-qurilma]').forEach(b => b.onclick = async () => {
+    if (!confirm('Bu qurilmani chiqarasizmi? U qayta kirishi kerak bo\'ladi.')) return;
+    b.disabled = true;
+    try { const r = await PK.api('qurilma_ochir', { id: b.dataset.qurilma }); if (!r.ok) throw new Error(r.xato); }
+    catch (err) { document.getElementById('k-xabar').innerHTML = '<div class="xato">' + e(err.message) + '</div>'; }
+    PK.yangila();
+  });
   document.querySelectorAll('[data-xodim]').forEach(b => b.onclick = async () => {
     const x = document.getElementById('k-xabar');
     if (b.dataset.l === 'yoq' && !confirm('Kirishni o\'chirasizmi?')) return;

@@ -96,6 +96,8 @@ td.r,th.r{text-align:right}
 .xato{background:#FDECE3;color:var(--qizil);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45}
 .yuklanmoqda{padding:60px 20px;text-align:center;color:var(--kul)}
 .kirish{max-width:420px;margin:80px auto;padding:24px;background:var(--oq);border-radius:20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.alohida .tepa{padding-top:calc(18px + env(safe-area-inset-top))}
+@media (max-width:600px){.alohida .tepa{padding-top:calc(14px + env(safe-area-inset-top))}}
 .kirish code{font-size:20px;font-weight:800;background:var(--fon);padding:6px 12px;border-radius:10px}
 @media (max-width:600px){.tepa{position:static}.salom h1{font-size:20px}main{padding:16px 14px 24px}.tepa{padding:14px 14px 0}.raqam .qiy{font-size:24px}}
 /* Chat */

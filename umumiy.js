@@ -1,7 +1,11 @@
 // Papa Karlo Mini App — umumiy qism: API, holat, tepa panel (menyu hamma joyda tepada), sahifalar almashinuvi.
 // Server faqat umumiy shakldagi JSON beradi — bu fayl jadvallar haqida hech narsa bilmaydi.
 (function () {
-  const TG = window.Telegram && window.Telegram.WebApp;
+  const TG0 = window.Telegram && window.Telegram.WebApp;
+  const TG = TG0 && TG0.initData ? TG0 : null;          // Telegram ichida ochilgan bo'lsa
+  const ALOHIDA = !TG;                                   // aks holda — alohida ilova (Safari / rabochiy stol)
+  const TOKEN = 'pk_token';
+  const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
   const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
   const SAHIFALAR = [
@@ -25,6 +29,7 @@
     const kalit = new URLSearchParams(location.search).get('kalit') || sessionStorage.getItem('pk_kalit');
     if (kalit) { sessionStorage.setItem('pk_kalit', kalit); q.set('kalit', kalit); }
     if (TG && TG.initData) q.set('init', TG.initData);
+    else if (localStorage.getItem(TOKEN)) q.set('t', localStorage.getItem(TOKEN));
     const r = await fetch(S.API_URL + '?' + q.toString(), { redirect: 'follow' });
     if (!r.ok) throw new Error('Server javob bermadi (' + r.status + ')');
     return r.json();
@@ -65,15 +70,21 @@
   }
 
   // 📲 Rabochiy stolga qo'shish — Telegram 8.0+ (addToHomeScreen). Qo'llamasa yoki allaqachon qo'shilgan bo'lsa, tugma chiqmaydi.
+  // Telegram buni qo'llamasa — Safari'da ochiladi, u yerda "Add to Home Screen" (alohida ilova, 76_Qurilma.gs bilan kirish)
   function stolTugmasi() {
-    if (!TG || typeof TG.addToHomeScreen !== 'function' || !TG.isVersionAtLeast || !TG.isVersionAtLeast('8.0')) return;
+    if (!TG) return;
+    const ozi = typeof TG.addToHomeScreen === 'function' && TG.isVersionAtLeast && TG.isVersionAtLeast('8.0');
     const qoy = () => {
       if (document.getElementById('stolTugma')) return;
       const q = document.querySelector('#tepa .qator');
       if (!q) return;
       q.insertAdjacentHTML('afterend', '<button class="knopka" id="stolTugma" style="margin-top:4px">📲 Rabochiy stolga qo\'shish</button>');
-      document.getElementById('stolTugma').onclick = () => { try { TG.addToHomeScreen(); } catch (x) { } };
+      document.getElementById('stolTugma').onclick = () => {
+        if (ozi) { try { TG.addToHomeScreen(); return; } catch (x) { } }
+        try { TG.openLink(location.origin + location.pathname + '?stol=1'); } catch (x) { }
+      };
     };
+    if (!ozi) return qoy();
     try {
       TG.checkHomeScreenStatus(s => { if (s === 'missed' || s === 'unknown') qoy(); });
     } catch (x) { qoy(); }
@@ -84,8 +95,52 @@
     } catch (x) { }
   }
 
+  // Telegram'siz kirish: bot orqali bir martalik havola → shaxsiy kalit (30 kun)
+  async function telegramOrqaliKirish(t, x) {
+    t.disabled = true; t.textContent = 'Havola tayyorlanmoqda…';
+    try {
+      const q = /iphone/i.test(navigator.userAgent) ? 'iPhone' : /ipad/i.test(navigator.userAgent) ? 'iPad' : /android/i.test(navigator.userAgent) ? 'Android' : /mac/i.test(navigator.userAgent) ? 'Mac' : 'Kompyuter';
+      const k = await api('kirish_kod', { q: q });
+      if (!k.ok) throw new Error(k.xato || 'Xato');
+      x.innerHTML = 'Telegram ochiladi. Papa Karlo botida <b>Start</b> ni bosing, keyin shu yerga qayting.<br><a href="' + e(k.havola) + '">Telegram ochilmasa, shu yerni bosing</a>';
+      t.textContent = 'Tasdiq kutilmoqda…';
+      location.href = k.havola;
+      const tugash = Date.now() + k.muddat * 1000;
+      while (Date.now() < tugash) {
+        await new Promise(r => setTimeout(r, 2500));
+        let h = null;
+        try { h = await api('kirish_holat', { k: k.kod }); } catch (err) { continue; }
+        if (h.holat === 'tayyor') { localStorage.setItem(TOKEN, h.token); location.hash = '#bosh'; location.reload(); return; }
+        if (h.holat === 'eskirgan') break;
+      }
+      throw new Error('Vaqt tugadi, qayta urinib ko\'ring');
+    } catch (err) {
+      t.disabled = false; t.textContent = 'Telegram orqali kirish';
+      x.textContent = err.message;
+    }
+  }
+
+  async function chiqish() {
+    const t = localStorage.getItem(TOKEN);
+    localStorage.removeItem(TOKEN);
+    try { if (t) await api('chiqish', { t: t }); } catch (x) { }
+    Object.keys(localStorage).filter(k => /^pk_kesh_|^pk_chat/.test(k)).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+
   function kirishOynasi(r) {
     document.getElementById('tepa').innerHTML = '';
+    if (ALOHIDA) {
+      if (r.qaytaKirish) localStorage.removeItem(TOKEN);
+      document.getElementById('sahifa').innerHTML = '<div class="kirish"><div class="personaj katta" style="width:112px;height:112px">' + window.PK_PERSONAJ + '</div><h2>Papa Karlo</h2>' +
+        '<div>' + e(r.qaytaKirish || !localStorage.getItem(TOKEN) ? 'Kirish uchun Telegram\'dagi Papa Karlo boti orqali tasdiqlang.' : r.xato) + '</div>' +
+        '<button class="knopka asosiy" id="tgKirish">Telegram orqali kirish</button><div class="kichik" id="tgKirishXabar"></div>' +
+        (IOS && !navigator.standalone ? '<div class="bosh-quti" style="text-align:left"><b>📲 Rabochiy stolga qo\'shish:</b><br>1. Pastdagi <b>Ulashish</b> (□↑) tugmasini bosing<br>2. <b>"Add to Home Screen"</b> ni tanlang<br>3. Rabochiy stoldagi Papa Karlo belgisidan oching va o\'sha yerda kiring</div>' : '') +
+        '</div>';
+      const t = document.getElementById('tgKirish');
+      t.onclick = () => telegramOrqaliKirish(t, document.getElementById('tgKirishXabar'));
+      return;
+    }
     document.getElementById('sahifa').innerHTML = '<div class="kirish"><div style="width:112px;height:112px">' + window.PK_PERSONAJ + '</div><h2>Assalomu alaykum!</h2><div>' + e(r.xato) + '</div>' +
       (r.tgId ? '<div class="kichik">Telegram ID\'ingiz:</div><code>' + e(r.tgId) + '</code>' : '') +
       (r.sorov ? '<button class="knopka asosiy" id="sorovTugma" style="margin-top:12px">Asrordan ruxsat so\'rash</button><div class="kichik" id="sorovXabar"></div>' : '') + '</div>';
@@ -105,7 +160,10 @@
     if (r.foydalanuvchi.loyihalar.length === 1) holat.loyiha = r.foydalanuvchi.loyihalar[0];
     tepa(kod, r);
     document.getElementById('sahifa').innerHTML = SAHIFA_KODI[kod](r) + (r.xatolar && r.xatolar.length ? '<div class="xato" style="margin-top:20px"><b>Ba\'zi manbalar o\'qilmadi:</b><br>' + r.xatolar.map(e).join('<br>') + '</div>' : '') +
-      '<div class="kichik" style="margin-top:20px;text-align:center">' + (eski ? '⟳ Yangilanmoqda… (oxirgi: ' + e(r.vaqt) + ')' : 'Yangilangan: ' + e(r.vaqt) + ' · ma\'lumot 5 daqiqada yangilanadi') + '</div>';
+      '<div class="kichik" style="margin-top:20px;text-align:center">' + (eski ? '⟳ Yangilanmoqda… (oxirgi: ' + e(r.vaqt) + ')' : 'Yangilangan: ' + e(r.vaqt) + ' · ma\'lumot 15 daqiqada yangilanadi') + '</div>' +
+      (ALOHIDA && localStorage.getItem(TOKEN) ? '<div style="text-align:center;margin-top:8px"><button class="knopka" id="chiqishTugma" style="padding:0 14px">Bu qurilmadan chiqish</button></div>' : '');
+    const ch = document.getElementById('chiqishTugma');
+    if (ch) ch.onclick = () => { if (confirm('Bu qurilmadan chiqasizmi?')) chiqish(); };
     document.querySelectorAll('[data-davr]').forEach(b => b.onclick = () => { holat.davr = b.dataset.davr; yukla(); });
     if (window.PK['ulash_' + kod]) window.PK['ulash_' + kod](r);
   }
@@ -146,6 +204,7 @@
     e, fmt, qisqa, farq, holat, davrTugmalari, api, kirishOynasi, yangila: () => yukla(),
     sahifa(id, fn) { SAHIFA_KODI[id] = fn; },
     boshla() {
+      if (ALOHIDA) document.body.classList.add('alohida');
       if (TG) {
         TG.ready(); TG.expand();
         try { TG.setHeaderColor('#141823'); TG.setBackgroundColor('#F4F2ED'); } catch (x) { }
