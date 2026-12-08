@@ -60,7 +60,28 @@
       '<nav class="menyu" aria-label="Bo\'limlar">' + SAHIFALAR.concat(f.rol === 'egasi' ? [{ id: 'xodimlar', nom: 'Xodimlar' }] : []).map(s => '<a href="#' + s.id + '" class="' + (s.id === sahifa ? 'on' : '') + (s.keyin ? ' keyin' : '') + '"' + (s.id === sahifa ? ' aria-current="page"' : '') + (s.keyin ? ' aria-disabled="true" title="Keyingi bosqichda"' : '') + '>' + s.nom + '</a>').join('') + '</nav>';
     document.querySelectorAll('[data-loyiha]').forEach(b => b.onclick = () => { holat.loyiha = b.dataset.loyiha; localStorage.setItem('pk_loyiha', holat.loyiha); yukla(); });
     document.querySelectorAll('#tepa [data-chat]').forEach(b => b.onclick = () => { location.hash = '#chat'; });
+    if (katta) stolTugmasi();
     if (TG && TG.BackButton) { try { sahifa === 'chat' ? TG.BackButton.show() : TG.BackButton.hide(); } catch (x) { } }
+  }
+
+  // 📲 Rabochiy stolga qo'shish — Telegram 8.0+ (addToHomeScreen). Qo'llamasa yoki allaqachon qo'shilgan bo'lsa, tugma chiqmaydi.
+  function stolTugmasi() {
+    if (!TG || typeof TG.addToHomeScreen !== 'function' || !TG.isVersionAtLeast || !TG.isVersionAtLeast('8.0')) return;
+    const qoy = () => {
+      if (document.getElementById('stolTugma')) return;
+      const q = document.querySelector('#tepa .qator');
+      if (!q) return;
+      q.insertAdjacentHTML('afterend', '<button class="knopka" id="stolTugma" style="margin-top:4px">📲 Rabochiy stolga qo\'shish</button>');
+      document.getElementById('stolTugma').onclick = () => { try { TG.addToHomeScreen(); } catch (x) { } };
+    };
+    try {
+      TG.checkHomeScreenStatus(s => { if (s === 'missed' || s === 'unknown') qoy(); });
+    } catch (x) { qoy(); }
+  }
+  if (TG && TG.onEvent) {
+    try {
+      TG.onEvent('homeScreenAdded', () => { const t = document.getElementById('stolTugma'); if (t) t.remove(); });
+    } catch (x) { }
   }
 
   function kirishOynasi(r) {
