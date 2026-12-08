@@ -10,7 +10,7 @@
   const bezak = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 
   function pufak(x) {
-    if (x.kim === 'kutish') return '<div class="pufak papa kutish"><span></span><span></span><span></span><em>Papa Karlo o\'ylayapti…</em></div>';
+    if (x.kim === 'kutish') return '<div class="pufak papa kutish"><span></span><span></span><span></span><em id="kutishMatn">' + e(x.holat || 'Papa Karlo o\'ylayapti…') + '</em></div>';
     if (x.kim === 'xato') return '<div class="pufak xato">' + e(x.matn) + (x.savol ? ' <button class="qayta" data-qayta>Qayta yuborish</button>' : '') + '</div>';
     return '<div class="pufak ' + (x.kim === 'men' ? 'men' : 'papa') + '">' + bezak(x.matn) + (x.vaqt ? '<small>' + e(x.vaqt) + '</small>' : '') + '</div>';
   }
@@ -35,14 +35,29 @@
     xabarlar.push({ kim: 'men', matn: matn, vaqt: new Date().toTimeString().slice(0, 5) });
     xabarlar.push({ kim: 'kutish' });
     chizRoyxat(); tugmalar();
+    // kutish paytida server nima qilayotganini so'rab turamiz
+    const kut = xabarlar[xabarlar.length - 1], boshVaqt = Date.now();
+    const kuzat = setInterval(async () => {
+      try {
+        const h = await PK.api('chat_holat');
+        const s = Math.round((Date.now() - boshVaqt) / 1000);
+        if (h.ok && h.holat && band) {
+          kut.holat = h.holat + ' · ' + s + ' s';
+          const el = document.getElementById('kutishMatn');
+          if (el) el.textContent = kut.holat;
+        }
+      } catch (x) { }
+    }, 2500);
     try {
       const r = await PK.api('chat', { m: matn });
+      clearInterval(kuzat);
       xabarlar.pop();
       if (!r.ok) {
         if (r.tgId || /telegram|imzo/i.test(r.xato || '')) return PK.kirishOynasi(r);
         xabarlar.push({ kim: 'xato', matn: r.xato || 'Xato', savol: matn });
       } else xabarlar.push({ kim: 'papa', matn: r.javob, vaqt: r.vaqt });
     } catch (err) {
+      clearInterval(kuzat);
       xabarlar.pop();
       xabarlar.push({ kim: 'xato', matn: 'Ulanib bo\'lmadi: ' + err.message, savol: matn });
     }
@@ -69,7 +84,7 @@
             '<textarea id="chatSavol" rows="1" placeholder="Savol yozing…" maxlength="1500" enterkeyhint="send"></textarea>' +
             '<button type="submit" id="chatYubor" class="mik" aria-label="Yuborish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' +
           '</form>' +
-          '<div class="kichik" style="text-align:center">Papa Karlo hozircha faqat o\'qiydi: jadvalga yozmaydi, xabar yubormaydi.</div>' +
+          '<div class="kichik" style="text-align:center">Papa Karlo jadvallarga yozmaydi va xabar yubormaydi. Kontentni esa o\'zi tahrirlay oladi.</div>' +
         '</div>' +
       '</div>';
     chizRoyxat();
