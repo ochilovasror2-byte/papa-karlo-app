@@ -4,7 +4,7 @@
 // Ko'zlar markazi rasmda: chap 46.9% / 53.7%, o'ng 58.1% / 53.4%.
 window.PK_PERSONAJ =
   '<span class="pk3d" aria-hidden="true"><span class="pk3d-ich">' +
-    '<img src="papa.jpg?v=11" alt="" draggable="false" decoding="async">' +
+    '<img src="papa.jpg?v=12" alt="" draggable="false" decoding="async">' +
     '<i class="pk-qovoq chap"></i><i class="pk-qovoq ong"></i>' +
     '<i class="pk-yaltir"></i>' +
   '</span></span>';

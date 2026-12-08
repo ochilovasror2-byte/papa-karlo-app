@@ -22,9 +22,11 @@ PK.sahifa('bosh', function (d) {
         ' <span class="kichik">· ' + e(x.loyiha === 'jis' ? 'JIS' : x.loyiha) + ', ' + e(x.sana.slice(8) + '.' + x.sana.slice(5, 7)) + '</span></div><span class="kichik">›</span></a>').join('')
     : '<div class="bosh-quti">Hozircha tasdiq kutayotgan narsa yo\'q.</div>';
 
+  // belgi vazifa matni bo'yicha saqlanadi (loyiha almashganda tartib o'zgaradi)
+  const vKalit = v => (v.kim || '') + '|' + (v.nima || '');
   const bajarildi = JSON.parse(localStorage.getItem('pk_vazifa_' + d.davr.bugun) || '{}');
   const vazifalar = (d.vazifalar || []).length
-    ? d.vazifalar.map((v, i) => '<label class="band vazifa"><input type="checkbox" data-vazifa="' + i + '"' + (bajarildi[i] ? ' checked' : '') + '><span style="flex-grow:1">' + (v.kim ? '<span class="kim">' + e(v.kim) + '</span> — ' : '') + e(v.nima) + (v.muddat ? ' <span class="kichik">· ' + e(v.muddat) + '</span>' : '') + '</span></label>').join('') +
+    ? d.vazifalar.map(v => '<label class="band vazifa"><input type="checkbox" data-vazifa="' + e(vKalit(v)) + '"' + (bajarildi[vKalit(v)] ? ' checked' : '') + '><span style="flex-grow:1">' + (v.kim ? '<span class="kim">' + e(v.kim) + '</span> — ' : '') + e(v.nima) + (v.muddat ? ' <span class="kichik">· ' + e(v.muddat) + '</span>' : '') + '</span></label>').join('') +
       '<div class="kichik" style="padding:8px 0 10px">Manba: Karl\'ning oxirgi hisoboti</div>'
     : '<div class="bosh-quti">Karl hisobotida bugungi vazifa yo\'q.</div>';
 
