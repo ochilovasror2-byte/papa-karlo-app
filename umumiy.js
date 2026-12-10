@@ -10,7 +10,7 @@
   const KUNLAR = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
   const SAHIFALAR = [
     { id: 'bosh', nom: 'Bosh' }, { id: 'marketing', nom: 'Marketing' }, { id: 'kontent', nom: 'Kontent' },
-    { id: 'tahlil', nom: 'Tahlil' }, { id: 'hisobot', nom: 'Hisobot' }
+    { id: 'vazifalar', nom: 'Vazifalar' }, { id: 'tahlil', nom: 'Tahlil' }, { id: 'hisobot', nom: 'Hisobot' }
   ];
   const holat = { loyiha: localStorage.getItem('pk_loyiha') || 'hammasi', davr: 'bugun', foydalanuvchi: null, oxirgi: null };
 
