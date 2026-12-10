@@ -41,7 +41,8 @@ PK.sahifa('kontent', function (d) {
     '<div class="kichik">' + e(x.goya) + (x.maqsad ? ' <i>Maqsad: ' + e(x.maqsad) + '</i>' : '') + '</div>' +
     (x.izoh ? '<div class="kichik">Sizning izohingiz: ' + e(x.izoh) + '</div>' : '') +
     ssenariy(x) +
-    '<div class="k-tugmalar">' + tugmalar(x) + '</div>' +
+    '<div class="k-tugmalar">' + tugmalar(x) + (x.ssenariy && x.holat !== 'rad' ? '<button class="knopka" data-rasm="' + e(x.id) + '">🖼 ' + (x.tur === 'reels' ? 'Muqova' : 'Rasmlar') + '</button>' : '') + '</div>' +
+    '<div class="rasm-joy" id="rp-' + e(x.id) + '" hidden></div>' +
     '<form class="qayta-forma" id="qf-' + e(x.id) + '" hidden><textarea placeholder="Nimani o\'zgartirish kerak? Masalan: qisqaroq, ko\'proq hazil, o\'quvchi gapirsin…" maxlength="1000"></textarea><button class="knopka asosiy" type="submit">Qayta yozdirish</button></form>' +
   '</div>';
 
@@ -89,6 +90,13 @@ PK.ulash_kontent = function (d) {
   document.querySelectorAll('[data-korish]').forEach(b => b.onclick = () => {
     const s = document.getElementById('ss-' + b.dataset.korish);
     if (s) { s.hidden = !s.hidden; b.textContent = s.hidden ? 'Ssenariyni ko\'rish' : 'Yopish'; }
+  });
+  document.querySelectorAll('[data-rasm]').forEach(b => b.onclick = () => {
+    const joy = document.getElementById('rp-' + b.dataset.rasm), x = (d.elementlar || []).filter(z => z.id === b.dataset.rasm)[0];
+    if (!joy || !x) return;
+    joy.hidden = !joy.hidden;
+    b.classList.toggle('asosiy', !joy.hidden);
+    if (!joy.hidden) PK.rasm.och(x, joy);
   });
   document.querySelectorAll('[data-qayta]').forEach(b => b.onclick = () => {
     const f = document.getElementById('qf-' + b.dataset.qayta);
