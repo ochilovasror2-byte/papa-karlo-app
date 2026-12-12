@@ -1,5 +1,5 @@
 // MARKETING sahifasi: reklama formalari/manbalari, auditoriya, lid vaqti, operator tezligi, byudjet, Papa Karlo xulosasi.
-// Meta kabineti hali ulanmagan — ma'lumot lidlar jadvalidan.
+// 5skills/JIS: Meta kabineti ulanmagan — ma'lumot lidlar jadvalidan. Nurli3d: Meta reklama — reklama.js.
 PK.sahifa('marketing', function (d) {
   const { e, fmt } = PK;
   const D = d.davr.tur;
@@ -32,7 +32,7 @@ PK.sahifa('marketing', function (d) {
     if (L.kanallar.length) {
       if (sv) h += '<div class="karta"><h2 style="font-size:17px">Buyurtmalar manbasi</h2><div class="jadval"><table><thead><tr><th>Manba</th><th class="r">Buyurtma</th><th class="r">To\'langan</th><th class="r">Bekor</th><th style="width:130px">Konversiya</th></tr></thead><tbody>' +
         L.kanallar.map(k => '<tr><td style="font-weight:700">' + e(k.nom) + '</td><td class="r">' + k.lid + '</td><td class="r"><b>' + k.natija + '</b></td><td class="r">' + k.rad + '</td><td>' + bar(k.konv) + '</td></tr>').join('') +
-        '</tbody></table></div><div class="kichik">"Reklama" — target orqali kelgan buyurtmalar (Manba ustuni). Meta ulanmagan: byudjetni qo\'lda kiriting.</div></div>';
+        '</tbody></table></div><div class="kichik">"Reklama" — target orqali kelgan buyurtmalar (Manba ustuni). Meta sarfi va Direct suhbatlar — o\'ngdagi "Reklama (Meta)" kartasida.</div></div>';
       else h += '<div class="karta"><h2 style="font-size:17px">' + (jis ? 'Reklama manbalari' : 'Reklama formalari') + '</h2><div class="jadval"><table><thead><tr><th>' + (jis ? 'Manba' : 'Forma') + '</th><th class="r">Lid</th>' +
         (jis ? '<th class="r">Probni</th><th class="r">Keldi</th><th class="r">Shartnoma</th><th class="r">Rad</th>'
           : '<th class="r">Keladi</th><th class="r">O\'quvchi</th><th class="r">Rad</th><th class="r">Ko\'tarmadi</th><th style="width:130px">Konversiya</th>') + '</tr></thead><tbody>' +
@@ -70,7 +70,8 @@ PK.sahifa('marketing', function (d) {
   const xulosa = '<div class="xulosa"><div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:17px;flex-grow:1">Papa Karlo: marketolog xulosasi</h2>' +
     (egasi ? '<button class="knopka" id="mXulosaYoz" style="padding:0 12px">Yozdirish</button>' : '') + '</div>' +
     '<div id="mXulosa" class="kichik" style="color:var(--och)">' + (egasi ? 'Qaysi reklama ishlayapti, qaysi birini to\'xtatish va kimga reklama berish kerakligini yozadi (~20 s).' : 'Xulosani Asror yozdiradi.') + '</div></div>';
-  const meta = '<div class="karta"><h2 style="font-size:17px">Meta reklama kabineti</h2><div class="kichik">Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.</div></div>';
+  const nurli = egasi && d.loyihalar.some(l => l.loyiha === 'nurli3d'), boshqa = d.loyihalar.some(l => !l.savdo);
+  const meta = (nurli ? PK.reklamaJoy() : '') + (boshqa ? '<div class="karta"><h2 style="font-size:17px">Meta reklama kabineti' + (nurli ? ' · 5skills / JIS' : '') + '</h2><div class="kichik">Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.</div></div>' : '');
 
   return '<div style="display:flex;flex-direction:column;gap:20px">' +
     '<div class="qator"><div style="flex-grow:1"><h1 style="margin:0;font-size:26px;font-weight:800">Marketing</h1><div class="kichik">' + e(d.davr.nom) + ' · ' + d.loyihalar.map(l => e(l.nom)).join(' va ') + '</div></div>' + davrlar + '</div>' +
@@ -79,6 +80,7 @@ PK.sahifa('marketing', function (d) {
 
 PK.ulash_marketing = function (d) {
   const { e } = PK;
+  if (document.getElementById('pkReklama')) PK.reklamaUlash();
   const el = document.getElementById('mXulosa'), btn = document.getElementById('mXulosaYoz');
   const bezak = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   const chiz = x => { el.className = 'xulosa-matn'; el.innerHTML = bezak(x.matn) + '<div class="kichik" style="color:var(--och);margin-top:8px">' + e(x.davr) + ' · yozildi ' + e(x.vaqt) + '</div>'; if (btn) btn.textContent = 'Yangilash'; };

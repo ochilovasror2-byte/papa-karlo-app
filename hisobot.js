@@ -82,7 +82,7 @@ PK.sahifa('hisobot', function (d) {
     '<div class="qator"><div style="flex-grow:1"><h1 style="margin:0;font-size:26px;font-weight:800">Hisobot</h1><div class="kichik">' + e(d.davr.nom) + ' · ' + d.kartalar.map(k => e(k.nom)).join(', ') + '</div></div>' + davrTugmalari() + '</div>' +
     '<div class="panjara">' + kartalar + '</div>' +
     '<div class="ikki"><div class="chap">' + (d.reyting.length ? '<div class="karta"><div class="bosh"><h2 style="flex-grow:1">Sotuvchilar reytingi</h2><span class="son">' + e(d.davr.nom) + '</span></div>' + reyting + '</div>' : '') +
-      '<div class="panjara">' + savdo + davomat + qarz + '</div></div>' +
+      '<div class="panjara">' + savdo + (d.reklama ? PK.reklamaQisqa(d.reklama) : '') + davomat + qarz + '</div></div>' +
     '<div class="ong">' + xulosa + jadval + '</div></div></div>';
 });
 
