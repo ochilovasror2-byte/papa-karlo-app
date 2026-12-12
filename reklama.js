@@ -79,13 +79,13 @@
           '<label style="position:relative;cursor:pointer"><input type="radio" name="post" value="' + e(p.id) + '" data-matn="' + e(p.matn) + '" required style="position:absolute;top:6px;left:6px;z-index:1;width:18px;height:18px;padding:0;margin:0">' +
           '<img src="' + e(p.rasm) + '" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--ram);display:block">' +
           '<span class="kichik" style="display:block">' + e(p.sana) + ' · ♥' + p.layk + '</span></label>').join('') + '</div>' +
-        (P.length ? '' : '<div class="kichik">Postlar ro\'yxati kelmadi. Post ID\'sini kiriting (Ads Manager → reklama yaratishda "Использовать существующую публикацию" → post ustida ID ko\'rinadi):</div>' +
-          '<label class="kichik">Post ID <input name="postQol" inputmode="numeric" placeholder="masalan 17912345678901234" style="width:230px"></label>') +
+        (P.length ? '' : '<div class="kichik">Postlar ro\'yxati kelmadi. Instagram\'da postni oching → "…" → "Ссылка" (havolani nusxalash) va shu yerga qo\'ying:</div>' +
+          '<input name="postQol" placeholder="https://www.instagram.com/p/…" style="width:100%">') +
         '<div class="kichik">2. Byudjet va auditoriya (Toshkent, 30 km):</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
         '<label class="kichik">Kunlik $ <input name="kunlik" inputmode="decimal" value="3" required style="width:70px"></label>' +
         '<label class="kichik">Kun <input name="kun" inputmode="numeric" value="3" required style="width:60px"></label>' +
-        '<label class="kichik">Yosh <input name="yd" inputmode="numeric" value="16" style="width:56px"> – <input name="yg" inputmode="numeric" value="35" style="width:56px"></label></div>' +
+        '<label class="kichik">Yosh <input name="yd" inputmode="numeric" value="18" style="width:56px"> – <input name="yg" inputmode="numeric" value="35" style="width:56px"></label></div>' +
         '<div class="kichik" id="rkJami"></div>' +
         '<div id="rkMaslahat" class="kichik"></div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="knopka" id="rkMaslahatBtn">Papa Karlo maslahati</button>' +
@@ -135,8 +135,8 @@
       ev.preventDefault();
       if (!jami()) { alert('Byudjet chegaradan tashqarida'); return; }
       const r0 = f.querySelector('input[name=post]:checked'), qol = f.postQol ? f.postQol.value.trim() : '';
-      const t = r0 || (/^\d{6,}$/.test(qol) ? { value: qol } : null);
-      if (!t) { alert(f.postQol ? 'Post ID — faqat raqamlar' : 'Postni tanlang'); return; }
+      const t = r0 || (/^\d{6,}$/.test(qol) || /instagram\.com\//.test(qol) ? { value: qol } : null);
+      if (!t) { alert(f.postQol ? 'Instagram post havolasini qo\'ying (instagram.com/p/…)' : 'Postni tanlang'); return; }
       const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Meta\'da yaratilyapti…';
       try {
         const r = await PK.api('reklama_yarat', { post: t.value, kunlik: String(f.kunlik.value).replace(',', '.'), kun: f.kun.value, yd: f.yd.value, yg: f.yg.value });
