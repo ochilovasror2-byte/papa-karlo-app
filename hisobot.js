@@ -2,9 +2,20 @@
 PK.sahifa('hisobot', function (d) {
   const { e, fmt, qisqa, farq, davrTugmalari } = PK;
 
+  const kpi = (nom, qiy, f, kl) => '<div><div class="nom">' + e(nom) + '</div><div class="qiy">' + qiy + '</div><div class="farq ' + (kl || '') + '">' + e(f || '') + '</div></div>';
   const kartalar = d.kartalar.map(k => {
-    const R = k.raqamlar, tF = farq(R.tushum.ozg), lF = farq(R.lid.ozg);
-    const kpi = (nom, qiy, f, kl) => '<div><div class="nom">' + e(nom) + '</div><div class="qiy">' + qiy + '</div><div class="farq ' + (kl || '') + '">' + e(f || '') + '</div></div>';
+    const R = k.raqamlar, tF = farq(R.tushum.ozg), lF = farq(R.lid.ozg), S = R.savdo;
+    if (k.savdo && S) {
+      const T = S.tanlangan, foyda = x => x.foyda === null ? '—' : qisqa(x.foyda);
+      return '<div class="karta"><div class="bosh"><div class="belgi"></div><h2 style="flex-grow:1">' + e(k.nom) + '</h2></div><div class="kpi">' +
+        kpi('Buyurtmalar', fmt(T.soni) + ' ta', fmt(T.dona) + ' dona · ' + qisqa(T.summa) + ' so\'m') +
+        kpi('Tushum (to\'langan)', qisqa(T.tushum), (tF.t || '') + ' ' + d.davr.solNom + ': ' + qisqa(R.tushum.oldingi), tF.k) +
+        kpi('Foyda', foyda(T), T.foyda === null ? 'tannarx kiritilmagan' : T.foydaToliq ? '' : 'ba\'zi tannarx yo\'q', T.foyda === null ? 'past' : '') +
+        kpi('Bugun', fmt(S.bugun.soni) + ' ta', qisqa(S.bugun.tushum) + ' tushum · foyda ' + foyda(S.bugun)) +
+        kpi('Shu hafta', fmt(S.hafta.soni) + ' ta', qisqa(S.hafta.tushum) + ' tushum · foyda ' + foyda(S.hafta)) +
+        kpi('Oy', fmt(S.oy.soni) + ' ta', qisqa(S.oy.tushum) + ' tushum · foyda ' + foyda(S.oy)) +
+        '</div></div>';
+    }
     return '<div class="karta"><div class="bosh"><div class="belgi"></div><h2 style="flex-grow:1">' + e(k.nom) + '</h2></div><div class="kpi">' +
       kpi('Tushum', qisqa(R.tushum.qiymat), (tF.t || '') + ' ' + d.davr.solNom + ': ' + qisqa(R.tushum.oldingi), tF.k) +
       kpi('Oy tushumi', qisqa(R.oy.qiymat), R.oy.reja ? (R.oy.foiz !== null ? String(R.oy.foiz).replace('.', ',') + '% · ' : '') + 'reja ' + qisqa(R.oy.reja) : farq(R.oy.ozg).t, R.oy.reja ? '' : farq(R.oy.ozg).k) +
@@ -49,6 +60,16 @@ PK.sahifa('hisobot', function (d) {
     (q.royxat.length ? '<details><summary class="knopka" style="display:flex;align-items:center;justify-content:center;list-style:none">Ro\'yxatni ko\'rish</summary><div class="royxat" style="margin-top:10px">' +
       q.royxat.map(x => '<div><span>' + e(x.ism) + (x.guruh ? ' <span class="kichik">· ' + e(x.guruh) + '</span>' : '') + '</span><b>' + fmt(x.summa) + '</b></div>').join('') + '</div></details>' : '') + '</div>').join('');
 
+  // Savdo (Nurli3d): eng ko'p sotilganlar, holatlar, manbalar
+  const savdo = (d.savdo || []).map(L => {
+    const S = L.savdo;
+    return '<div class="karta"><h2 style="font-size:17px">Eng ko\'p sotilgan · ' + e(L.nom) + ' <span class="kichik">(oy)</span></h2>' +
+      (S.top.length ? '<div class="royxat">' + S.top.map(t => '<div><span>' + e(t.nom) + '</span><b>' + fmt(t.soni) + ' dona · ' + qisqa(t.summa) + '</b></div>').join('') + '</div>' : '<div class="kichik">Bu oyda buyurtma yo\'q.</div>') + '</div>' +
+      '<div class="karta"><h2 style="font-size:17px">Buyurtma holatlari · ' + e(L.nom) + ' <span class="kichik">(oy)</span></h2><div class="royxat">' +
+      Object.keys(S.holatlar).filter(h => S.holatlar[h]).map(h => '<div><span>' + e(S.holatNomi[h]) + '</span><b>' + S.holatlar[h] + '</b></div>').join('') + '</div>' +
+      (S.manba.length ? '<div class="kichik">Manba: ' + S.manba.map(m => e(m.nom) + ' ' + m.soni).join(' · ') + '</div>' : '') + '</div>';
+  }).join('');
+
   const X = d.xulosa || {}, hs = X.kunlik || X.haftalik;
   const egasi = d.foydalanuvchi && d.foydalanuvchi.rol === 'egasi';
   const xulosa = '<div class="xulosa"><div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:17px;flex-grow:1">Papa Karlo xulosasi</h2>' +
@@ -58,10 +79,10 @@ PK.sahifa('hisobot', function (d) {
   const jadval = '<div class="karta"><h2 style="font-size:17px">Hisobot qachon keladi</h2><div class="royxat">' + d.jadval.map(j => '<div><span><b>' + e(j.nom) + '</b></span><span class="kichik">' + e(j.vaqt) + '</span></div>').join('') + '</div></div>';
 
   return '<div style="display:flex;flex-direction:column;gap:20px">' +
-    '<div class="qator"><div style="flex-grow:1"><h1 style="margin:0;font-size:26px;font-weight:800">Hisobot</h1><div class="kichik">' + e(d.davr.nom) + ' · ' + d.kartalar.map(k => e(k.nom)).join(' va ') + '</div></div>' + davrTugmalari() + '</div>' +
+    '<div class="qator"><div style="flex-grow:1"><h1 style="margin:0;font-size:26px;font-weight:800">Hisobot</h1><div class="kichik">' + e(d.davr.nom) + ' · ' + d.kartalar.map(k => e(k.nom)).join(', ') + '</div></div>' + davrTugmalari() + '</div>' +
     '<div class="panjara">' + kartalar + '</div>' +
-    '<div class="ikki"><div class="chap"><div class="karta"><div class="bosh"><h2 style="flex-grow:1">Sotuvchilar reytingi</h2><span class="son">' + e(d.davr.nom) + '</span></div>' + reyting + '</div>' +
-      '<div class="panjara">' + davomat + qarz + '</div></div>' +
+    '<div class="ikki"><div class="chap">' + (d.reyting.length ? '<div class="karta"><div class="bosh"><h2 style="flex-grow:1">Sotuvchilar reytingi</h2><span class="son">' + e(d.davr.nom) + '</span></div>' + reyting + '</div>' : '') +
+      '<div class="panjara">' + savdo + davomat + qarz + '</div></div>' +
     '<div class="ong">' + xulosa + jadval + '</div></div></div>';
 });
 

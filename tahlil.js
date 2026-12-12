@@ -4,7 +4,7 @@ PK.sahifa('tahlil', function (d) {
   const { e, holat } = PK;
   const ruxsat = (holat.foydalanuvchi && holat.foydalanuvchi.loyihalar) || [];
   const loy = holat.loyiha === 'hammasi' ? ruxsat : [holat.loyiha];
-  const nom = l => l === 'jis' ? 'JIS' : l;
+  const nom = PK.nom;
   const bezak = t => e(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   const L = d.elementlar || [], R = d.raqobatchilar || [];
   const band = L.filter(x => x.holat === 'jarayonda').map(x => x.loyiha + '|' + x.tur);

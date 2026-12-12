@@ -14,6 +14,8 @@
   ];
   const holat = { loyiha: localStorage.getItem('pk_loyiha') || 'hammasi', davr: 'bugun', foydalanuvchi: null, oxirgi: null };
 
+  const NOMLAR = { jis: 'JIS', nurli3d: 'Nurli3d' };
+  const nom = l => NOMLAR[l] || l;
   const e = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const qisqa = n => { n = n || 0; return n >= 1e9 ? (Math.round(n / 1e7) / 100 + ' mlrd').replace('.', ',') : n >= 1e6 ? (Math.round(n / 1e5) / 10 + ' mln').replace('.', ',') : n >= 1e3 ? Math.round(n / 1e3) + ' ming' : String(Math.round(n)); };
@@ -43,7 +45,7 @@
   function tepa(sahifa, d) {
     const f = holat.foydalanuvchi || {};
     const ruxsat = f.loyihalar || ['5skills', 'jis'];
-    const loyihalar = (ruxsat.length > 1 ? [{ id: 'hammasi', nom: 'Hammasi' }] : []).concat(ruxsat.map(l => ({ id: l, nom: l === 'jis' ? 'JIS' : l })));
+    const loyihalar = (ruxsat.length > 1 ? [{ id: 'hammasi', nom: 'Hammasi' }] : []).concat(ruxsat.map(l => ({ id: l, nom: nom(l) })));
     const bugun = new Date();
     const ism = (f.ism || '').replace(/\s*\(.*\)$/, '').split(' ')[0];
     const katta = sahifa === 'bosh';
@@ -201,7 +203,7 @@
   }
 
   window.PK = {
-    e, fmt, qisqa, farq, holat, davrTugmalari, api, kirishOynasi, yangila: () => yukla(),
+    e, fmt, qisqa, farq, holat, nom, davrTugmalari, api, kirishOynasi, yangila: () => yukla(),
     sahifa(id, fn) { SAHIFA_KODI[id] = fn; },
     boshla() {
       if (ALOHIDA) document.body.classList.add('alohida');

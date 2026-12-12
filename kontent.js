@@ -35,7 +35,7 @@ PK.sahifa('kontent', function (d) {
 
   const karta = (x) => '<div class="k-karta h-' + e(x.holat) + '">' +
     '<div class="k-tepa"><span class="kichik">' + sanaNom(x.sana) + '</span><span class="nishon tur-' + e(x.tur) + '">' + e(TUR[x.tur] || x.tur) + '</span>' +
-      (ruxsat.length > 1 && holat.loyiha === 'hammasi' ? '<span class="nishon">' + e(x.loyiha === 'jis' ? 'JIS' : x.loyiha) + '</span>' : '') +
+      (ruxsat.length > 1 && holat.loyiha === 'hammasi' ? '<span class="nishon">' + e(PK.nom(x.loyiha)) + '</span>' : '') +
       '<span class="holat hl-' + e(x.holat) + '">' + e(x.holatNomi) + '</span></div>' +
     '<div class="k-mavzu">' + e(x.mavzu) + '</div>' +
     '<div class="kichik">' + e(x.goya) + (x.maqsad ? ' <i>Maqsad: ' + e(x.maqsad) + '</i>' : '') + '</div>' +
@@ -47,7 +47,7 @@ PK.sahifa('kontent', function (d) {
   '</div>';
 
   const reja = d.egasi
-    ? '<div class="k-reja">' + rejaLoy.map(l => '<button class="knopka asosiy" data-reja="' + e(l) + '">+ Haftalik reja: ' + e(l === 'jis' ? 'JIS' : l) + '</button>').join('') + '</div>'
+    ? '<div class="k-reja">' + rejaLoy.map(l => '<button class="knopka asosiy" data-reja="' + e(l) + '">+ Haftalik reja: ' + e(PK.nom(l)) + '</button>').join('') + '</div>'
     : '';
 
   return '<div class="kontent">' +

@@ -78,7 +78,7 @@
     xabarlar = eski && eski.kun === new Date().toDateString() ? eski.xabarlar : [];
     document.getElementById('sahifa').innerHTML =
       '<div class="chat">' +
-        '<div class="chat-sar"><h2>Papa Karlo bilan suhbat' + (PK.holat.loyiha !== 'hammasi' ? ' <span class="kichik">· ' + e(PK.holat.loyiha === 'jis' ? 'JIS' : PK.holat.loyiha) + '</span>' : '') + '</h2><button class="knopka" id="chatYangi" style="padding:0 12px">Yangi suhbat</button></div>' +
+        '<div class="chat-sar"><h2>Papa Karlo bilan suhbat' + (PK.holat.loyiha !== 'hammasi' ? ' <span class="kichik">· ' + e(PK.nom(PK.holat.loyiha)) + '</span>' : '') + '</h2><button class="knopka" id="chatYangi" style="padding:0 12px">Yangi suhbat</button></div>' +
         '<div id="xabarlar" class="xabarlar" aria-live="polite"></div>' +
         '<div class="chat-past">' +
           '<div class="tezkor">' + TEZKOR.map(t => '<button class="chip-och" data-tez="' + e(t) + '">' + e(t) + '</button>').join('') + '</div>' +

@@ -9,16 +9,22 @@
       { nom: 'Oq', fon: ['#FFFFFF', '#EEF3FB'], urg: '#1F4FA3', matn: '#0B1F3F' },
       { nom: 'Sariq', fon: ['#F2B33D', '#F7CD6B'], urg: '#0B2A5B', matn: '#0B1F3F' }
     ],
+    nurli3d: [
+      { nom: 'Pushti', fon: ['#FF7AA8', '#FFB36B'], urg: '#FFFFFF', matn: '#FFFFFF' },
+      { nom: 'Oq', fon: ['#FFFFFF', '#FFF3EA'], urg: '#FF6A3D', matn: '#2A1A14' },
+      { nom: 'Binafsha', fon: ['#3B1F6E', '#7A3FD0'], urg: '#FFD25A', matn: '#FFFFFF' }
+    ],
     jis: [
       { nom: 'Yashil', fon: ['#0F4D3A', '#1C7A5C'], urg: '#E8C15A', matn: '#FFFFFF' },
       { nom: 'Oq', fon: ['#FFFFFF', '#F3F7F4'], urg: '#C8102E', matn: '#13261F' },
       { nom: 'Qizil', fon: ['#B3122E', '#D93A4F'], urg: '#FFFFFF', matn: '#FFFFFF' }
     ]
   };
-  const NOM = { '5skills': '5skills', jis: 'JIS · Japanese International School' };
+  const NOM = { '5skills': '5skills', jis: 'JIS · Japanese International School', nurli3d: 'Nurli3d · @nurli3d.print' };
   const CTA = {
     '5skills': { sar: 'Bepul sinov darsiga yoziling', kichik: 'Direktga yozing — qulay kun va soatni tanlaymiz' },
-    jis: { sar: 'Maktabni ko\'rgani keling', kichik: 'Direktga yozing — ekskursiya vaqtini kelishamiz' }
+    jis: { sar: 'Maktabni ko\'rgani keling', kichik: 'Direktga yozing — ekskursiya vaqtini kelishamiz' },
+    nurli3d: { sar: 'Buyurtma uchun Direct\'ga yozing', kichik: 'Toshkent bo\'ylab 24 soatda yetkazamiz' }
   };
   const SHRIFT = '"Manrope", "Segoe UI", -apple-system, Roboto, Arial, sans-serif';
 
