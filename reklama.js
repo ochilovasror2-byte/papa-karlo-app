@@ -43,7 +43,7 @@
         (H.ruxsatYoq && H.ruxsatYoq.length ? '<br>Tokenda ruxsat yetishmaydi: ' + H.ruxsatYoq.map(e).join(', ') : '') +
         (H.hisob && H.hisob.holat !== 'faol' ? '<br>Reklama hisobi: ' + e(H.hisob.holat) : '') + '</div>';
     } else {
-      h += '<div class="kichik">Hisob: <b>' + e(H.hisob.nom) + '</b> (' + e(H.hisob.valyuta) + ')' + (H.instagram ? ' · @' + e(H.instagram.username) : '') +
+      h += '<div class="kichik">Hisob: <b>' + e(H.hisob.nom) + '</b> (' + e(H.hisob.valyuta) + ')' + (H.instagram ? ' · ' + (H.instagram.username ? '@' + e(H.instagram.username) : 'Instagram ' + e(H.instagram.id)) : '') +
         (H.sahifa ? ' · ' + e(H.sahifa.nom) : '') + (H.ruxsatYoq && H.ruxsatYoq.length ? '<br><span style="color:var(--qizil)">Ruxsat yetishmaydi: ' + H.ruxsatYoq.map(e).join(', ') + '</span>' : '') + '</div>';
     }
 
@@ -79,7 +79,8 @@
           '<label style="position:relative;cursor:pointer"><input type="radio" name="post" value="' + e(p.id) + '" data-matn="' + e(p.matn) + '" required style="position:absolute;top:6px;left:6px;z-index:1;width:18px;height:18px;padding:0;margin:0">' +
           '<img src="' + e(p.rasm) + '" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid var(--ram);display:block">' +
           '<span class="kichik" style="display:block">' + e(p.sana) + ' · ♥' + p.layk + '</span></label>').join('') + '</div>' +
-        (P.length ? '' : '<div class="kichik">Instagram\'da post topilmadi.</div>') +
+        (P.length ? '' : '<div class="kichik">Postlar ro\'yxati kelmadi. Post ID\'sini kiriting (Ads Manager → reklama yaratishda "Использовать существующую публикацию" → post ustida ID ko\'rinadi):</div>' +
+          '<label class="kichik">Post ID <input name="postQol" inputmode="numeric" placeholder="masalan 17912345678901234" style="width:230px"></label>') +
         '<div class="kichik">2. Byudjet va auditoriya (Toshkent, 30 km):</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
         '<label class="kichik">Kunlik $ <input name="kunlik" inputmode="decimal" value="3" required style="width:70px"></label>' +
@@ -118,7 +119,7 @@
     };
     f.oninput = jami; jami();
     document.getElementById('rkMaslahatBtn').onclick = async ev => {
-      const b = ev.target, t = f.querySelector('input[name=post]:checked'), m = document.getElementById('rkMaslahat');
+      const b = ev.target, t = f.querySelector('input[name=post]:checked') || (f.postQol && f.postQol.value.trim() ? { dataset: { matn: '' } } : null), m = document.getElementById('rkMaslahat');
       if (!t) { m.innerHTML = '<span style="color:var(--qizil)">Avval postni tanlang.</span>'; return; }
       b.disabled = true; b.textContent = 'O\'ylayapti…';
       try {
@@ -133,8 +134,9 @@
     f.onsubmit = async ev => {
       ev.preventDefault();
       if (!jami()) { alert('Byudjet chegaradan tashqarida'); return; }
-      const t = f.querySelector('input[name=post]:checked');
-      if (!t) { alert('Postni tanlang'); return; }
+      const r0 = f.querySelector('input[name=post]:checked'), qol = f.postQol ? f.postQol.value.trim() : '';
+      const t = r0 || (/^\d{6,}$/.test(qol) ? { value: qol } : null);
+      if (!t) { alert(f.postQol ? 'Post ID — faqat raqamlar' : 'Postni tanlang'); return; }
       const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Meta\'da yaratilyapti…';
       try {
         const r = await PK.api('reklama_yarat', { post: t.value, kunlik: String(f.kunlik.value).replace(',', '.'), kun: f.kun.value, yd: f.yd.value, yg: f.yg.value });
