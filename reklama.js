@@ -64,6 +64,7 @@
           '<div style="display:flex;gap:8px;margin-top:6px">' +
           (yoqilgan ? '<button class="knopka" data-rk-toxtat="' + e(k.kampaniya) + '">To\'xtatish</button>'
             : H.tayyor && k.holat !== 'DISAPPROVED' && k.holat !== 'ARCHIVED' && k.holat !== 'DELETED' ? '<button class="knopka yashil" data-rk-yoq="' + e(k.kampaniya) + '" data-jami="' + k.jami + '" data-kunlik="' + k.kunlik + '" data-kun="' + k.kun + '">Yoqish</button>' : '') +
+          (!yoqilgan ? '<button class="knopka" style="color:var(--qizil)" data-rk-ochir="' + e(k.kampaniya) + '" data-nom="' + e(k.sana + ' · ' + usd(k.kunlik) + '/kun × ' + k.kun + ' kun') + '">O\'chirish</button>' : '') +
           '</div></div>';
       }).join('') + '</div><div class="kichik">Natijalar Meta\'dan, 15 daqiqada yangilanadi.</div>';
     } else if (N.xato) h += '<div class="xato">' + e(N.xato) + '</div>';
@@ -108,6 +109,12 @@
       b.disabled = true; b.textContent = 'To\'xtatilmoqda…';
       try { const r = await PK.api('reklama_toxtat', { id: b.dataset.rkToxtat }); if (!r.ok) throw new Error(r.xato); qayta(); }
       catch (err) { alert(err.message); b.disabled = false; b.textContent = 'To\'xtatish'; }
+    });
+    el.querySelectorAll('[data-rk-ochir]').forEach(b => b.onclick = async () => {
+      if (!confirm('Reklamani BUTUNLAY O\'CHIRASIZMI?\n\n' + b.dataset.nom + '\n\nBu amalni qaytarib bo\'lmaydi. Natijalari (sarf, suhbatlar) "Reklama log" jadvalida saqlanib qoladi.')) return;
+      b.disabled = true; b.textContent = 'O\'chirilmoqda…';
+      try { const r = await PK.api('reklama_ochir', { id: b.dataset.rkOchir }); if (!r.ok) throw new Error(r.xato); qayta(); }
+      catch (err) { alert(err.message); b.disabled = false; b.textContent = 'O\'chirish'; }
     });
     const f = document.getElementById('rkForma');
     if (!f) return;
