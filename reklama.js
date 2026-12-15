@@ -60,6 +60,11 @@
         return '<div style="display:block;padding:10px 0;border-bottom:1px solid var(--ram)">' +
           '<div style="display:flex;gap:8px;align-items:center"><b style="flex-grow:1">' + e(k.sana) + ' · ' + usd(k.kunlik) + '/kun × ' + k.kun + ' kun</b><span class="farq ' + s[1] + '">' + e(s[0]) + '</span></div>' +
           '<div class="kichik">Ko\'rish ' + fmt(k.korishlar) + ' · qamrov ' + fmt(k.qamrov) + ' · suhbat ' + fmt(k.suhbat) + ' · sarf ' + usd(k.sarf) + ' · 1 suhbat ' + usd(k.suhbatNarxi) + ' · jami limit ' + usd(k.jami) + '</div>' +
+          (k.postInfo ? '<div style="display:flex;gap:8px;align-items:center;margin:6px 0">' +
+            (k.postInfo.rasm ? '<img src="' + e(k.postInfo.rasm) + '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex-shrink:0">' : '') +
+            '<div class="kichik" style="flex-grow:1;min-width:0">' + (k.postInfo.matn ? e(k.postInfo.matn) : 'Post') +
+            (/^https:\/\/(www\.)?instagram\.com\//.test(k.postInfo.havola || '') ? ' · <a href="' + e(k.postInfo.havola) + '" target="_blank" rel="noopener">Instagramda ochish</a>' : '') + '</div></div>'
+            : '<div class="kichik">Post: ' + e(k.post || '—') + '</div>') +
           (k.xato ? '<div class="kichik" style="color:var(--qizil)">' + e(k.xato) + '</div>' : '') +
           '<div style="display:flex;gap:8px;margin-top:6px">' +
           (yoqilgan ? '<button class="knopka" data-rk-toxtat="' + e(k.kampaniya) + '">To\'xtatish</button>'
