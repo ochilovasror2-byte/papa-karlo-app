@@ -3,7 +3,7 @@
 (function () {
   const usd = n => n === null || n === undefined ? '—' : '$' + (Math.round(n * 100) / 100).toString();
   const HOLAT = { ACTIVE: ['Faol', 'yuq'], PAUSED: ['To\'xtatilgan', ''], CAMPAIGN_PAUSED: ['To\'xtatilgan', ''], ADSET_PAUSED: ['To\'xtatilgan', ''],
-    IN_PROCESS: ['Tekshirilmoqda', ''], PENDING_REVIEW: ['Meta tekshiryapti', ''], DISAPPROVED: ['Rad etildi', 'past'], WITH_ISSUES: ['Muammo bor', 'past'], ARCHIVED: ['Arxiv', ''], DELETED: ['O\'chirilgan', ''] };
+    IN_PROCESS: ['Tekshirilmoqda', ''], PENDING_REVIEW: ['Meta tekshiryapti', ''], DISAPPROVED: ['Rad etildi', 'past'], WITH_ISSUES: ['Muammo bor', 'past'], ARCHIVED: ['Arxiv', ''], DELETED: ['O\'chirilgan', ''], TUGADI: ['Muddati tugagan', ''] };
 
   /** Hisobot sahifasi uchun qisqa natija kartasi (d.reklama — server keshi) */
   PK.reklamaQisqa = function (R) {
@@ -65,6 +65,7 @@
             '<div class="kichik" style="flex-grow:1;min-width:0">' + (k.postInfo.matn ? e(k.postInfo.matn) : 'Post') +
             (/^https:\/\/(www\.)?instagram\.com\//.test(k.postInfo.havola || '') ? ' · <a href="' + e(k.postInfo.havola) + '" target="_blank" rel="noopener">Instagramda ochish</a>' : '') + '</div></div>'
             : '<div class="kichik">Post: ' + e(k.post || '—') + '</div>') +
+          (k.jami && k.sarf > k.jami ? '<div class="kichik" style="color:var(--qizil)">⚠ Sarf limitdan ' + usd(Math.round((k.sarf - k.jami) * 100) / 100) + ' oshdi (limit ' + usd(k.jami) + ')</div>' : '') +
           (k.xato ? '<div class="kichik" style="color:var(--qizil)">' + e(k.xato) + '</div>' : '') +
           '<div style="display:flex;gap:8px;margin-top:6px">' +
           (yoqilgan ? '<button class="knopka" data-rk-toxtat="' + e(k.kampaniya) + '">To\'xtatish</button>'
