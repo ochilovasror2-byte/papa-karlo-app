@@ -65,6 +65,7 @@
             '<div class="kichik" style="flex-grow:1;min-width:0">' + (k.postInfo.matn ? e(k.postInfo.matn) : 'Post') +
             (/^https:\/\/(www\.)?instagram\.com\//.test(k.postInfo.havola || '') ? ' · <a href="' + e(k.postInfo.havola) + '" target="_blank" rel="noopener">Instagramda ochish</a>' : '') + '</div></div>'
             : '<div class="kichik">Post: ' + e(k.post || '—') + '</div>') +
+          (yoqilgan && k.tugash ? '<div class="kichik">⏱ Avtomatik o\'chadi: ' + e(new Date(k.tugash).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</div>' : '') +
           (k.jami && k.sarf > k.jami ? '<div class="kichik" style="color:var(--qizil)">⚠ Sarf limitdan ' + usd(Math.round((k.sarf - k.jami) * 100) / 100) + ' oshdi (limit ' + usd(k.jami) + ')</div>' : '') +
           (k.xato ? '<div class="kichik" style="color:var(--qizil)">' + e(k.xato) + '</div>' : '') +
           '<div style="display:flex;gap:8px;margin-top:6px">' +
