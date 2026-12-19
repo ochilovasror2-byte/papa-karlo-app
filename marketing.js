@@ -15,15 +15,16 @@ PK.sahifa('marketing', function (d) {
   };
 
   const loyihalar = d.loyihalar.map(L => {
-    const J = L.jami, jis = L.loyiha === 'jis', sv = !!L.savdo, B = L.byudjet;
+    const J = L.jami, jis = L.loyiha === 'jis', sv = !!L.savdo, M5 = L.loyiha === '5skills' && d.meta5 && d.meta5.ulangan && d.meta5.crmJami && d.meta5.hisob && d.meta5.hisob.valyuta === 'USD' ? d.meta5 : null;
+    const B = M5 ? { summa: M5.jami.sarf, oylar: L.byudjet.oylar, lidNarxi: M5.crmJami.lidNarxi, oquvchiNarxi: M5.crmJami.oquvchiNarxi, meta: true } : L.byudjet;
     const natNom = sv ? 'To\'langan' : jis ? 'Keldi / shartnoma' : '"Keladi"';
     let h = '<div class="karta"><div class="bosh"><div class="belgi"></div><h2 style="flex-grow:1">' + e(L.nom) + '</h2><span class="son">' + e(d.davr.nom) + '</span></div><div class="kpi">' +
       kpi(sv ? 'Buyurtmalar' : 'Lidlar', fmt(J.lid), J.yangi ? J.yangi + ' tasi ' + (sv ? 'yangi' : 'holatsiz') : '', J.yangi ? 'past' : '') +
       kpi(natNom, fmt(J.natija), J.konv + '% konversiya') +
       (sv ? kpi('Bekor', fmt(J.rad), '') : kpi(jis ? 'Shartnoma' : 'Yangi o\'quvchi', fmt(L.yangiOquvchi), !jis && J.oquvchi !== null ? 'lidlardan: ' + J.oquvchi + ' (' + J.oquvchiFoiz + '%)' : '')) +
-      kpi('Reklama byudjeti', B.summa !== null ? usd(B.summa) : '—', B.summa !== null ? (sv ? 'buyurtma ' + usd(B.lidNarxi) + ' · sotuv ' + usd(B.oquvchiNarxi) : 'lid ' + usd(B.lidNarxi) + ' · o\'quvchi ' + usd(B.oquvchiNarxi)) : (B.oylar.length ? 'kiritilmagan' : 'oy tanlang'), B.summa === null ? 'past' : '') +
+      kpi(B.meta ? 'Meta sarfi' : 'Reklama byudjeti', B.summa !== null ? usd(B.summa) : '—', B.summa !== null ? (sv ? 'buyurtma ' + usd(B.lidNarxi) + ' · sotuv ' + usd(B.oquvchiNarxi) : 'lid ' + usd(B.lidNarxi) + ' · o\'quvchi ' + usd(B.oquvchiNarxi)) : (B.oylar.length ? 'kiritilmagan' : 'oy tanlang'), B.summa === null ? 'past' : '') +
       '</div>' +
-      (d.egasi && B.oylar.length ? '<form class="byudjet" data-loyiha="' + e(L.loyiha) + '"><label class="kichik">Reklama xarajati ($):</label>' +
+      (d.egasi && B.oylar.length && !B.meta ? '<form class="byudjet" data-loyiha="' + e(L.loyiha) + '"><label class="kichik">Reklama xarajati ($):</label>' +
         '<select name="oy">' + B.oylar.slice().reverse().map(o => '<option value="' + String(o).slice(0, 4) + '-' + String(o).slice(4) + '">' + String(o).slice(0, 4) + '-' + String(o).slice(4) + '</option>').join('') + '</select>' +
         '<input name="s" inputmode="decimal" placeholder="masalan 300" required><button class="knopka" type="submit" style="padding:0 12px">Saqlash</button></form>' : '') +
       '</div>';
@@ -71,7 +72,8 @@ PK.sahifa('marketing', function (d) {
     (egasi ? '<button class="knopka" id="mXulosaYoz" style="padding:0 12px">Yozdirish</button>' : '') + '</div>' +
     '<div id="mXulosa" class="kichik" style="color:var(--och)">' + (egasi ? 'Qaysi reklama ishlayapti, qaysi birini to\'xtatish va kimga reklama berish kerakligini yozadi (~20 s).' : 'Xulosani Asror yozdiradi.') + '</div></div>';
   const nurli = egasi && d.loyihalar.some(l => l.loyiha === 'nurli3d'), boshqa = d.loyihalar.some(l => !l.savdo);
-  const meta = (nurli ? PK.reklamaJoy() : '') + (boshqa ? '<div class="karta"><h2 style="font-size:17px">Meta reklama kabineti' + (nurli ? ' · 5skills / JIS' : '') + '</h2><div class="kichik">Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.</div></div>' : '');
+  const m5 = d.meta5 && d.meta5.ulangan ? PK.meta5Karta(d.meta5) : '';
+  const meta = (nurli ? PK.reklamaJoy() : '') + m5 + (boshqa ? '<div class="karta"><h2 style="font-size:17px">Meta reklama kabineti · ' + (m5 ? 'JIS' : '5skills / JIS') + '</h2><div class="kichik">Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.</div></div>' : '');
 
   return '<div style="display:flex;flex-direction:column;gap:20px">' +
     '<div class="qator"><div style="flex-grow:1"><h1 style="margin:0;font-size:26px;font-weight:800">Marketing</h1><div class="kichik">' + e(d.davr.nom) + ' · ' + d.loyihalar.map(l => e(l.nom)).join(' va ') + '</div></div>' + davrlar + '</div>' +
@@ -103,4 +105,33 @@ PK.ulash_marketing = function (d) {
       PK.yangila();
     } catch (err) { b.disabled = false; b.textContent = 'Saqlash'; alert(err.message); }
   });
+};
+
+/** 5skills Meta kabineti — faqat o'qish (server: 93_Meta5.gs) */
+PK.meta5Karta = function (M) {
+  const { e, fmt } = PK;
+  const sar = '<h2 style="font-size:17px">Meta reklama · 5skills</h2>';
+  if (M.xato) return '<div class="karta">' + sar + '<div class="kichik" style="color:#F2B8A0">' + e(M.xato) + '</div></div>';
+  const H = M.hisob || {}, J = M.jami || {}, C = M.crmJami || {};
+  const v = H.valyuta === 'USD' ? '$' : '';
+  const pul = n => n === null || n === undefined ? '—' : v + (Math.round(n * 100) / 100).toLocaleString('ru-RU') + (v ? '' : ' ' + (H.valyuta || ''));
+  const holat = { ACTIVE: 'faol', PAUSED: 'to\'xtatilgan', CAMPAIGN_PAUSED: 'to\'xtatilgan', ARCHIVED: 'arxiv', IN_PROCESS: 'tekshiruvda', WITH_ISSUES: 'muammo bor' };
+  const natNom = { lid: 'lid', suhbat: 'suhbat', klik: 'klik' };
+  let h = '<div class="karta">' + sar + '<div class="kichik">' + e(H.nom || '') + ' · ' + e(M.davr.nom) + (H.faol ? '' : ' · <b style="color:#F2B8A0">hisob: ' + e(H.holat || '') + '</b>') + '</div>' +
+    '<div class="kpi" style="margin-top:8px">' +
+    '<div><div class="nom">Sarf</div><div class="qiy">' + pul(J.sarf) + '</div><div class="farq">' + (J.faol || 0) + ' ta faol kampaniya</div></div>' +
+    '<div><div class="nom">CRM lid narxi</div><div class="qiy">' + pul(C.lidNarxi) + '</div><div class="farq">' + fmt(C.lid || 0) + ' lid</div></div>' +
+    '<div><div class="nom">O\'quvchi narxi</div><div class="qiy">' + pul(C.oquvchiNarxi) + '</div><div class="farq">' + fmt(C.oquvchi || 0) + ' yangi o\'quvchi</div></div>' +
+    '</div>';
+  const K = M.kampaniyalar || [];
+  if (K.length) h += '<div class="jadval" style="margin-top:10px"><table><thead><tr><th>Kampaniya</th><th class="r">Sarf</th><th class="r">Natija</th><th class="r">Narxi</th><th class="r">CRM lid</th><th class="r">O\'quvchi</th></tr></thead><tbody>' +
+    K.map(x => '<tr><td><b>' + e(x.nom) + '</b><div class="kichik">' + e(holat[x.holat] || x.holat || '') + (x.kunlik ? ' · ' + pul(x.kunlik) + '/kun' : '') + (x.crm ? ' · forma: ' + e(x.crm.forma) : '') + '</div></td>' +
+      '<td class="r">' + pul(x.sarf) + '</td><td class="r">' + (x.natija ? fmt(x.natija) + ' ' + (natNom[x.natijaTur] || '') : '—') + '</td><td class="r">' + pul(x.natijaNarxi) + '</td>' +
+      '<td class="r">' + (x.crm ? fmt(x.crm.lid) : '—') + '</td><td class="r"><b>' + (x.crm && x.crm.oquvchi !== null ? fmt(x.crm.oquvchi) : '—') + '</b></td></tr>').join('') +
+    '</tbody></table></div>';
+  else h += '<div class="kichik" style="margin-top:8px">Bu davrda kampaniya sarfi yo\'q.</div>';
+  h += '<div class="kichik" style="margin-top:8px">Faqat ko\'rish: Papa Karlo 5skills reklamasini yoqmaydi va o\'zgartirmaydi, reklamani marketolog boshqaradi. CRM lid va o\'quvchi kampaniya nomi CRM forma nomiga mos kelganda chiqadi.' +
+    (C.boglanmaganFormalar && C.boglanmaganFormalar.length ? ' Bog\'lanmagan formalar: ' + e(C.boglanmaganFormalar.join(', ')) + '.' : '') + '</div>';
+  if (M.yozishRuxsati && M.yozishRuxsati.length) h += '<div class="kichik" style="color:#F2B8A0;margin-top:6px">Diqqat: 5skills tokenida ortiqcha ruxsat bor (' + e(M.yozishRuxsati.join(', ')) + '). Xavfsizlik uchun faqat ads_read bilan yangi token oling.</div>';
+  return h + '</div>';
 };
