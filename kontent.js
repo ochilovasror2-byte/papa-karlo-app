@@ -106,7 +106,7 @@ PK.ulash_kontent = function (d) {
     const joy = document.getElementById('an-' + b.dataset.anko), x = (d.elementlar || []).filter(z => z.id === b.dataset.anko)[0];
     if (!joy || !x) return;
     joy.hidden = !joy.hidden; b.textContent = joy.hidden ? '▶️ Animatsiyani ko\'rish' : 'Yopish';
-    joy.innerHTML = joy.hidden ? '' : '<canvas width="540" height="960" aria-label="Animatsiya"></canvas><div class="kichik">Ovozsiz ko\'rinish. Video faylda musiqa bo\'ladi.</div>';
+    joy.innerHTML = joy.hidden ? '' : '<canvas width="540" height="960" aria-label="Animatsiya"></canvas><div class="kichik">Ovozsiz ko\'rinish. Video faylda musiqa (diktor ulangan bo\'lsa, ovoz ham) bo\'ladi.</div>';
     if (joy.hidden) return;
     const cv = joy.querySelector('canvas'), c = cv.getContext('2d'), v = { loyiha: x.loyiha, sahnalar: x.ssenariy.sahnalar }, L = PK_ANIM.davomiylik(v.sahnalar), t0 = performance.now();
     const kadr = () => { if (!cv.isConnected) return; PK_ANIM.chiz(c, v, ((performance.now() - t0) / 1000) % (L + .6) > L ? L - .01 : ((performance.now() - t0) / 1000) % (L + .6)); requestAnimationFrame(kadr); };

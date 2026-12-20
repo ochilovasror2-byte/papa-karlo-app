@@ -2,7 +2,7 @@
 //  - ilovada (Kontent → "Animatsiyani ko'rish") — jonli ko'rinish;
 //  - video/render.js da — xuddi shu kadrlar mp4 faylga yoziladi.
 // Har bir kadr faqat vaqtga (t, soniya) bog'liq, tasodif yo'q. Musiqa ham shu yerda sintez qilinadi — mualliflik huquqi muammosi yo'q.
-// Sahna: {tur, belgi, qahramon, sarlavha, matn, bandlar[], soniya}; tur: sarlavha | matn | raqam | royxat | solishtir | suhbat | chaqiruv
+// Sahna: {tur, belgi, kim, kim2, qahramon (kayfiyat), sarlavha, matn, bandlar[], soniya, ovoz, ovozSek}; tur: sarlavha | matn | raqam | royxat | solishtir | suhbat | chaqiruv
 (function (G) {
   const W = 1080, H = 1920, P = 90, SH = '"Manrope","Segoe UI",-apple-system,Roboto,Arial,sans-serif';
   const USLUB = {
@@ -51,37 +51,87 @@
     c.font = o + 'px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b, 0, 0); c.restore();
   }
 
-  /** Vektor qahramon: kayfiyat — xursand | oylanmoqda | hayron | korsatmoqda */
-  function qahramon(c, x, y, m, kay, rang, t) {
-    const k = prujina(t / .8); if (k <= 0) return;
-    const naf = Math.sin(t * 2.6) * 6, yumuq = (t % 2.7) > 2.56, teri = '#F3C29B', soch = '#2B211E';
-    c.save(); c.translate(x, y + (1 - k) * 700); c.scale(m, m); c.lineCap = 'round'; c.lineJoin = 'round';
-    c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(0, 4, 190, 24, 0, 0, 7); c.fill();
-    const qol = (tom, bx, by, ex, ey) => { c.strokeStyle = rang; c.lineWidth = 62; c.beginPath(); c.moveTo(tom * 112, -300 + naf); c.quadraticCurveTo(bx, by, ex, ey); c.stroke(); c.fillStyle = teri; c.beginPath(); c.arc(ex, ey, 37, 0, 7); c.fill(); };
-    qol(-1, -205, -190, -165, -95 + naf);
-    c.fillStyle = rang; quti(c, -140, -345 + naf, 280, 345 - naf, 92); c.fill();                        // tana
-    c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(-52, -345 + naf); c.lineTo(52, -345 + naf); c.lineTo(0, -262 + naf); c.closePath(); c.fill();
-    c.fillStyle = teri; c.fillRect(-36, -390 + naf, 72, 62);
-    c.save(); c.translate(0, -500 + naf); c.rotate(Math.sin(t * 1.4) * .05 + (kay === 'oylanmoqda' ? -.09 : 0));
-    c.fillStyle = teri; [-148, 148].forEach(q => { c.beginPath(); c.arc(q, 12, 30, 0, 7); c.fill(); });
-    c.beginPath(); c.ellipse(0, 0, 148, 154, 0, 0, 7); c.fill();
-    c.fillStyle = soch; c.beginPath(); c.moveTo(-154, 4); c.bezierCurveTo(-182, -216, 182, -216, 154, 4); c.bezierCurveTo(126, -66, 66, -96, 8, -70); c.bezierCurveTo(-46, -98, -124, -66, -154, 4); c.fill();
-    c.fillStyle = '#231815';
-    [-56, 56].forEach(q => {
-      if (yumuq) { c.strokeStyle = '#231815'; c.lineWidth = 9; c.beginPath(); c.moveTo(q - 18, 14); c.lineTo(q + 18, 14); c.stroke(); }
-      else { const r = kay === 'hayron' ? 24 : 18; c.beginPath(); c.ellipse(q + (kay === 'oylanmoqda' ? 7 : 0), 12 - (kay === 'oylanmoqda' ? 8 : 0), r * .85, r, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(q + 6, 4, 6, 0, 7); c.fill(); c.fillStyle = '#231815'; }
-      c.strokeStyle = soch; c.lineWidth = 10; const yq = kay === 'hayron' ? -44 : -32; c.beginPath(); c.moveTo(q - 24, yq + (kay === 'oylanmoqda' && q > 0 ? -12 : 0)); c.quadraticCurveTo(q, yq - 13, q + 24, yq); c.stroke();
+  // Qahramonlar: kiyim rangi, soch, bo'y. Kiyim 'U' — loyiha rangi
+  const ODAM = {
+    yigit: { kiyim: 'U', shim: '#27364F', soch: '#2B211E', bo: .96 }, qiz: { kiyim: '#F59E4C', shim: '#5B3B8C', soch: '#4A2A1C', bo: .95, uzun: 1 },
+    ustoz: { kiyim: '#2F4A6D', shim: '#1F2A3C', soch: '#3A2C25', bo: 1.05, koz: 1, galstuk: 1 }, ona: { kiyim: '#B4487A', shim: '#5A2440', soch: '#2A1B18', bo: 1.03, turmak: 1 },
+    ota: { kiyim: '#4C7A5B', shim: '#33302C', soch: '#2A2522', bo: 1.07, moylov: 1 }
+  };
+  /** Vektor qahramon. o: {kim, kay, gapir, yon (1 — o'ngdan, -1 — chapdan kiradi)}. Kayfiyat: xursand | oylanmoqda | hayron | korsatmoqda | sakramoqda | oqimoqda | telefonda */
+  function qahramon(c, x, y, m, o, rang, t) {
+    if (t <= 0) return;
+    const D = ODAM[o.kim] || ODAM.yigit, kay = o.kay, kir = chiq(t / .7), yur = t < .7, ky = D.kiyim === 'U' ? rang : D.kiyim, teri = '#F3C29B', soch = D.soch, kz = '#231815';
+    const sak = kay === 'sakramoqda' && !yur ? Math.abs(Math.sin(t * 5)) : 0, naf = Math.sin(t * 2.6) * 5 + (yur ? Math.abs(Math.sin(t * 14)) * -16 : 0), yumuq = (t % 2.7) > 2.56;
+    c.save(); c.translate(x + (1 - kir) * 760 * (o.yon || -1), y); c.scale(m * D.bo, m * D.bo); c.lineCap = 'round'; c.lineJoin = 'round';
+    c.fillStyle = 'rgba(0,0,0,' + (.17 - sak * .08) + ')'; c.beginPath(); c.ellipse(0, 6, 165 - sak * 45, 20 - sak * 6, 0, 0, 7); c.fill();
+    c.translate(0, -sak * 95);
+    [-1, 1].forEach(q => {   // oyoqlar: kirishda qadam tashlaydi
+      const q1 = yur ? Math.sin(t * 14 + (q > 0 ? Math.PI : 0)) * 42 : q * sak * 14;
+      c.strokeStyle = D.shim; c.lineWidth = 60; c.beginPath(); c.moveTo(q * 56, -150); c.lineTo(q * 56 + q1, -36); c.stroke();
+      c.fillStyle = '#fff'; quti(c, q * 56 + q1 - 40 + q * 10, -34, 80, 38, 18); c.fill(); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(q * 56 + q1 - 30 + q * 10, -4, 60, 7);
     });
-    c.fillStyle = 'rgba(232,96,84,.28)'; [-92, 92].forEach(q => { c.beginPath(); c.arc(q, 52, 24, 0, 7); c.fill(); });
+    c.translate(0, -118);
+    const qol = (tom, bx, by, ex, ey) => { c.strokeStyle = ky; c.lineWidth = 58; c.beginPath(); c.moveTo(tom * 108, -262 + naf); c.quadraticCurveTo(bx, by, ex, ey); c.stroke(); c.fillStyle = teri; c.beginPath(); c.arc(ex, ey, 35, 0, 7); c.fill(); };
+    const bosh = -456 + naf, egil = Math.sin(t * 1.4) * .05 + (kay === 'oylanmoqda' ? -.09 : kay === 'oqimoqda' || kay === 'telefonda' ? .06 : 0);
+    if (D.uzun) {   // qiz: orqadagi uzun soch, bosh harakatidan sal kechikadi
+      c.save(); c.translate(0, bosh); c.rotate(egil + Math.sin(t * 1.4 - .6) * .03); c.fillStyle = soch; c.beginPath(); c.moveTo(-162, -20); c.bezierCurveTo(-200, 120, -190, 215, -128, 250); c.lineTo(128, 250); c.bezierCurveTo(190, 215, 200, 120, 162, -20); c.closePath(); c.fill(); c.restore();
+    }
+    const band = kay === 'oqimoqda' || kay === 'telefonda';
+    if (!band) { if (sak || kay === 'sakramoqda') qol(-1, -215, -330, -205, -440 - sak * 30); else if (yur) qol(-1, -190, -170, -150 + Math.sin(t * 14) * 50, -95); else qol(-1, -200, -160, -160 + (o.gapir ? Math.sin(t * 6) * 22 : 0), -85 + naf + (o.gapir ? Math.sin(t * 5) * 26 - 30 : 0)); }
+    c.fillStyle = ky;                                                                                     // tana
+    if (D.uzun || D.turmak) { c.beginPath(); c.moveTo(-92, -305 + naf); c.quadraticCurveTo(0, -335 + naf, 92, -305 + naf); c.bezierCurveTo(140, -280 + naf, 128, -120, 176, 12); c.quadraticCurveTo(0, 46, -176, 12); c.bezierCurveTo(-128, -120, -140, -280 + naf, -92, -305 + naf); c.fill(); }
+    else { quti(c, -134, -308 + naf, 268, 318 - naf, 82); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.93)'; c.beginPath(); c.moveTo(-50, -308 + naf); c.lineTo(50, -308 + naf); c.lineTo(0, (D.galstuk ? -190 : -232) + naf); c.closePath(); c.fill();
+    if (D.galstuk) { c.fillStyle = '#E5484D'; c.beginPath(); c.moveTo(-14, -300 + naf); c.lineTo(14, -300 + naf); c.lineTo(20, -190 + naf); c.lineTo(0, -160 + naf); c.lineTo(-20, -190 + naf); c.closePath(); c.fill(); }
+    if (kay === 'oqimoqda' || kay === 'telefonda') {
+      qol(-1, -190, -110, -78, -128 + naf); qol(1, 190, -110, 78, -128 + naf);
+      if (kay === 'oqimoqda') {
+        c.save(); c.translate(0, -150 + naf); c.fillStyle = '#E5484D'; quti(c, -128, -78, 256, 158, 12); c.fill(); c.fillStyle = '#FFFDF6'; [-1, 1].forEach(q => { c.beginPath(); c.moveTo(0, -60); c.quadraticCurveTo(q * 60, -92, q * 114, -66); c.lineTo(q * 114, 62); c.quadraticCurveTo(q * 60, 38, 0, 70); c.fill(); });
+        const v = (t % 2.4) / .6; if (v < 1) { c.fillStyle = '#E9E2CF'; c.beginPath(); c.moveTo(0, -60); c.lineTo(Math.cos(v * Math.PI) * 112, -66 - Math.sin(v * Math.PI) * 30); c.lineTo(Math.cos(v * Math.PI) * 112, 62 - Math.sin(v * Math.PI) * 30); c.lineTo(0, 70); c.fill(); } c.restore();
+      } else { c.fillStyle = '#16202E'; quti(c, -46, -250 + naf, 92, 160, 16); c.fill(); c.fillStyle = 'hsl(' + (200 + Math.floor(t * 1.4) % 3 * 45) + ',85%,72%)'; quti(c, -37, -238 + naf, 74, 134, 8); c.fill(); }
+      c.fillStyle = teri; [-88, 88].forEach(q => { c.beginPath(); c.arc(q * (kay === 'telefonda' ? .6 : 1.4), -130 + naf, 28, 0, 7); c.fill(); });
+    }
+    c.fillStyle = teri; c.fillRect(-34, -350 + naf, 68, 56);
+    c.save(); c.translate(0, bosh); c.rotate(egil);
+    if (D.turmak) { c.fillStyle = soch; c.beginPath(); c.arc(0, -172, 58, 0, 7); c.fill(); }
+    c.fillStyle = teri; [-148, 148].forEach(q => { c.beginPath(); c.arc(q, 12, 29, 0, 7); c.fill(); });
+    c.beginPath(); c.ellipse(0, 0, 148, 154, 0, 0, 7); c.fill();
+    c.fillStyle = soch; c.beginPath();
+    if (D.uzun) { c.moveTo(-158, 40); c.bezierCurveTo(-192, -218, 192, -218, 158, 40); c.bezierCurveTo(140, -50, 110, -84, 40, -92); c.bezierCurveTo(-20, -60, -100, -50, -158, 40); }
+    else if (D.turmak) { c.moveTo(-156, 24); c.bezierCurveTo(-188, -216, 188, -216, 156, 24); c.bezierCurveTo(130, -60, 70, -104, 0, -108); c.bezierCurveTo(-70, -104, -130, -60, -156, 24); }
+    else if (D.galstuk) { c.moveTo(-156, 0); c.bezierCurveTo(-182, -222, 182, -222, 156, 0); c.bezierCurveTo(140, -60, 120, -92, 84, -100); c.bezierCurveTo(10, -84, -70, -92, -96, -112); c.bezierCurveTo(-124, -80, -146, -50, -156, 0); }
+    else { c.moveTo(-154, 4); c.bezierCurveTo(-182, -216, 182, -216, 154, 4); c.bezierCurveTo(126, -66, 66, -96, 8, -70); c.bezierCurveTo(-46, -98, -124, -66, -154, 4); }
+    c.fill();
+    if (D.uzun) { c.fillStyle = '#FFD25A'; c.beginPath(); c.arc(112, -84, 17, 0, 7); c.fill(); }
+    const past = band ? 12 : 0, yx = kay === 'oylanmoqda' ? 7 : 0, yy = kay === 'oylanmoqda' ? -8 : past;
+    [-56, 56].forEach(q => {
+      if (yumuq) { c.strokeStyle = kz; c.lineWidth = 9; c.beginPath(); c.moveTo(q - 18, 14); c.lineTo(q + 18, 14); c.stroke(); }
+      else if (kay === 'sakramoqda') { c.strokeStyle = kz; c.lineWidth = 10; c.beginPath(); c.moveTo(q - 20, 18); c.quadraticCurveTo(q, -10, q + 20, 18); c.stroke(); }
+      else { const r = kay === 'hayron' ? 24 : 18; c.fillStyle = kz; c.beginPath(); c.ellipse(q + yx, 12 + yy, r * .85, r, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(q + 6 + yx, 4 + yy, 6, 0, 7); c.fill(); }
+      if (D.uzun || D.turmak) { c.strokeStyle = kz; c.lineWidth = 6; const z = q > 0 ? 1 : -1; c.beginPath(); c.moveTo(q + z * 14, 0 + yy); c.lineTo(q + z * 27, -9 + yy); c.stroke(); }
+      c.strokeStyle = soch; c.lineWidth = D.uzun || D.turmak ? 7 : 10; const yq = kay === 'hayron' ? -44 : -32; c.beginPath(); c.moveTo(q - 24, yq + (kay === 'oylanmoqda' && q > 0 ? -12 : 0)); c.quadraticCurveTo(q, yq - 13, q + 24, yq); c.stroke();
+      if (D.koz) { c.strokeStyle = '#1B2430'; c.lineWidth = 7; c.beginPath(); c.arc(q, 12, 40, 0, 7); c.stroke(); }
+    });
+    if (D.koz) { c.beginPath(); c.moveTo(-16, 10); c.lineTo(16, 10); c.stroke(); }
+    c.fillStyle = 'rgba(232,96,84,.28)'; [-94, 94].forEach(q => { c.beginPath(); c.arc(q, 56, 22, 0, 7); c.fill(); });
     c.fillStyle = '#8C2F2B'; c.strokeStyle = '#8C2F2B'; c.lineWidth = 10; c.beginPath();
-    if (kay === 'hayron') { c.ellipse(0, 78, 20, 25 + Math.sin(t * 6) * 3, 0, 0, 7); c.fill(); }
-    else if (kay === 'oylanmoqda') { c.moveTo(-24, 78); c.quadraticCurveTo(4, 70, 30, 80); c.stroke(); }
-    else { const og = 24 + Math.abs(Math.sin(t * 7)) * 18 * (t < 2.2 ? 1 : .25); c.moveTo(-46, 60); c.quadraticCurveTo(0, 60 + og * 2, 46, 60); c.closePath(); c.fill(); }
+    const og = Math.abs(Math.sin(t * 9) * Math.sin(t * 5.3 + 1));
+    if (o.gapir) { c.ellipse(0, 82, 30, 8 + og * 24, 0, 0, 7); c.fill(); }
+    else if (kay === 'hayron') { c.ellipse(0, 82, 19, 24, 0, 0, 7); c.fill(); }
+    else if (kay === 'oylanmoqda') { c.moveTo(-24, 80); c.quadraticCurveTo(4, 72, 30, 82); c.stroke(); }
+    else if (band) { c.moveTo(-30, 76); c.quadraticCurveTo(0, 96, 30, 76); c.stroke(); }
+    else { c.moveTo(-46, 64); c.quadraticCurveTo(0, 124, 46, 64); c.closePath(); c.fill(); }
+    if (D.moylov) { c.fillStyle = soch; c.beginPath(); c.moveTo(0, 50); c.bezierCurveTo(-30, 34, -62, 50, -70, 70); c.bezierCurveTo(-40, 72, -18, 70, 0, 60); c.bezierCurveTo(18, 70, 40, 72, 70, 70); c.bezierCurveTo(62, 50, 30, 34, 0, 50); c.fill(); }
     c.restore();
-    if (kay === 'oylanmoqda') qol(1, 250, -150, 62, -352 + naf);
-    else if (kay === 'korsatmoqda') qol(1, 210, -330, 235, -505 + Math.sin(t * 5) * 14);
-    else if (kay === 'hayron') qol(1, 245, -250, 172, -440 + naf);
-    else qol(1, 235, -270, 232 + Math.sin(t * 8) * 30, -470);
+    if (!band) {
+      if (yur) qol(1, 190, -170, 150 - Math.sin(t * 14) * 50, -95);
+      else if (kay === 'sakramoqda') qol(1, 215, -330, 205, -440 - sak * 30);
+      else if (kay === 'oylanmoqda') qol(1, 245, -120, 60, -312 + naf);
+      else if (kay === 'korsatmoqda') qol(1, 205, -300, 235, -470 + Math.sin(t * 5) * 14);
+      else if (kay === 'hayron') qol(1, 240, -220, 172, -400 + naf);
+      else if (o.gapir) qol(1, 215, -170, 178 + Math.sin(t * 5.5) * 26, -210 + Math.sin(t * 7) * 34);
+      else if (t < 2.4) qol(1, 230, -240, 226 + Math.sin(t * 9) * 32, -440); else qol(1, 200, -160, 160, -85 + naf);
+    }
     c.restore();
   }
 
@@ -110,7 +160,10 @@
     fon(c, F, loy, t, i);
     c.fillStyle = F.urg; c.font = '800 38px ' + SH; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(U.nom, P, 190);
     const past = q ? 900 : s.belgi && !b.length && s.tur !== 'chaqiruv' ? 1080 : 1480;       // qahramon bo'lsa — matn tepada, u pastda; eng pastki qism Instagram tugmalari uchun bo'sh
-    if (q) qahramon(c, s.belgi ? W * .4 : W / 2, 1620, 1.0, q, U.kiyim, t - .15);
+    const aytmoqda = t > .25 && t < .25 + (s.ovozSek || 0), ikki = s.tur === 'suhbat' && q && ODAM[s.kim2];
+    const qad0 = Math.min(1.3, Math.max(.7, ((s.soniya || 4) - 1.2) / Math.max(1, b.length))), navbat = Math.floor((t - .3) / qad0), soz0 = s.tur === 'suhbat' && navbat >= 0 && navbat < b.length && (t - .3) % qad0 < .75 ? navbat % 2 : -1;
+    if (ikki) { qahramon(c, W * .28, 1630, .84, { kim: s.kim, kay: q, gapir: soz0 === 0, yon: -1 }, U.kiyim, t); qahramon(c, W * .73, 1630, .84, { kim: s.kim2, kay: 'xursand', gapir: soz0 === 1, yon: 1 }, U.kiyim, t - .2); }
+    else if (q) qahramon(c, s.belgi && s.tur !== 'suhbat' ? W * .4 : W / 2, 1630, .95, { kim: s.kim, kay: q, gapir: s.tur === 'suhbat' ? soz0 === 0 : aytmoqda, yon: i % 2 ? 1 : -1 }, U.kiyim, t - .1);
     if (s.belgi && s.tur !== 'suhbat') { if (q) belgi(c, s.belgi, W * .77, 1190, 190, t - .5); else if (!b.length && s.tur !== 'chaqiruv') belgi(c, s.belgi, W / 2, 1290, 330, t - .35); }
     const tepa = 300, chiziq = y => { c.fillStyle = F.urg; c.fillRect(P, y, 130 * chiq(t / .5), 12); };
     if (s.tur === 'raqam') {
@@ -160,7 +213,7 @@
     for (let a = 0; a < n; a++) { c.globalAlpha = a === i ? 1 : .35; c.fillStyle = F.urg; quti(c, P + a * (en / n), 110, en / n - 10, 8, 4); c.fill(); } c.globalAlpha = 1;
   }
 
-  const son = s => qis(Number(s.soniya) || 3.5, 2, 7);
+  const son = s => qis(Number(s.soniya) || 3.5, 2, 12);
   function boshlar(S) { let t = 0; return S.map(s => { const b = t; t += son(s); return b; }); }
   function davomiylik(S) { return S.reduce((a, s) => a + son(s), 0); }
   /** t-soniyadagi kadr: keyingi sahna avvalgisini doira bo'lib yopadi */
@@ -175,9 +228,9 @@
   }
 
   /** Musiqa: yumshoq akkord, bosh, baraban va sahna almashuvida "vush" */
-  function musiqa(S) {
-    const L = davomiylik(S), R = 44100, A = new OfflineAudioContext(2, Math.ceil(L * R), R), G0 = A.createGain(), bp = .5625;
-    G0.gain.setValueAtTime(0, 0); G0.gain.linearRampToValueAtTime(.8, .25); G0.gain.setValueAtTime(.8, Math.max(.3, L - 1)); G0.gain.linearRampToValueAtTime(0, L); G0.connect(A.destination);
+  function musiqa(S, ovozlar) {   // ovozlar: [{bosh, buffer}] — gap bo'lsa, musiqa pasayadi
+    const V = ovozlar || [], BAL = V.length ? .26 : .8, L = davomiylik(S), R = 44100, A = new OfflineAudioContext(2, Math.ceil(L * R), R), G0 = A.createGain(), bp = .5625;
+    G0.gain.setValueAtTime(0, 0); G0.gain.linearRampToValueAtTime(BAL, .25); G0.gain.setValueAtTime(BAL, Math.max(.3, L - 1)); G0.gain.linearRampToValueAtTime(0, L); G0.connect(A.destination);
     const nota = (f, t, d, k, tip) => { if (t >= L) return; const o = A.createOscillator(), g = A.createGain(); o.type = tip; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(G0); o.start(t); o.stop(t + d); };
     const buf = A.createBuffer(1, R, R), D = buf.getChannelData(0); for (let i = 0; i < R; i++) D[i] = tas(i) * 2 - 1;
     const shov = (t, d, k, f, f2) => { if (t >= L) return; const s = A.createBufferSource(), g = A.createGain(), l = A.createBiquadFilter(); s.buffer = buf; l.type = 'bandpass'; l.frequency.setValueAtTime(f, t); l.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(k, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(l); l.connect(g); g.connect(G0); s.start(t, 0, d); };
@@ -190,6 +243,7 @@
       shov(t + bp / 2, .045, .05, 8000, 7000);
     }
     boshlar(S).slice(1).forEach(b => shov(b, .4, .2, 500, 4200));
+    V.forEach(v => { const s = A.createBufferSource(), g = A.createGain(); g.gain.value = 1.15; s.buffer = v.buffer; s.connect(g); g.connect(A.destination); s.start(v.bosh); });
     return A.startRendering();
   }
   G.PK_ANIM = { W: W, H: H, chiz: chiz, davomiylik: davomiylik, boshlar: boshlar, musiqa: musiqa };
