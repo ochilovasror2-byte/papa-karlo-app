@@ -27,7 +27,19 @@ PK.sahifa('vazifalar', function (d) {
 
   const bolim = (sar, list, bosh) => list.length ? '<div class="bolim"><div class="sar"><h2>' + sar + '</h2><span class="son">' + list.length + ' ta</span></div>' + list.map(karta).join('') + '</div>' : (bosh || '');
 
-  return '<div class="kontent">' +
+  const A = d.avtomat, son = m => m.pul ? PK.qisqa(m.fakt) + ' / ' + PK.qisqa(m.maqsad) : m.fakt + ' / ' + m.maqsad;
+  const avtomat = !A ? '' : '<div class="bolim"><div class="sar"><h2>Avtomat</h2>' +
+    '<button class="avt' + (A.yoqilgan ? ' on' : '') + '" id="avtTugma" role="switch" aria-checked="' + A.yoqilgan + '" aria-label="Avtomat"><i></i></button></div>' +
+    '<div class="kichik">' + (A.yoqilgan ? 'Yoqilgan: Papa Karlo belgilangan xodimlarga vazifani o\'zi yuboradi.' : 'O\'chirilgan: har bir vazifa sizning "Yuborish" tugmangizni kutadi.') + ' Pul, oylik va jarima haqidagi vazifalar har doim tasdiq kutadi.</div>' +
+    (A.xodimlar.length ? '<div class="kichik" style="margin-top:10px">Kimlarga o\'zi yuborsin:</div><div class="chiplar" style="margin-top:6px">' +
+      A.xodimlar.map(x => '<button class="chip-och avt-x' + (x.tanlangan ? ' on' : '') + '" data-avt="' + e(x.tgId) + '" aria-pressed="' + x.tanlangan + '">' + (x.tanlangan ? '✓ ' : '') + e(x.ism) + '</button>').join('') + '</div>'
+      : '<div class="kichik" style="margin-top:10px">Faol xodim yo\'q. Xodim avval botda /start bosishi kerak.</div>') + '</div>';
+  const maqsad = !A ? '' : '<div class="bolim"><div class="sar"><h2>Oylik maqsadlar</h2></div>' + ((d.maqsadlar || []).length
+    ? d.maqsadlar.map(m => '<div class="mq"><div class="mq-t"><span>' + e(m.nom) + '</span><b>' + son(m) + ' · ' + m.foiz + '%</b></div><div class="mq-y"><i class="' + (m.foiz < m.oyFoizi ? 'past' : '') + '" style="width:' + Math.min(100, m.foiz) + '%"></i></div></div>').join('') +
+      '<div class="kichik">Oyning ' + d.maqsadlar[0].oyFoizi + '% o\'tdi.</div>'
+    : '<div class="kichik">Hali qo\'yilmagan. Papa Karloga yozing: "5skills bu oy 30 ta yangi o\'quvchi, tushum 120 mln".</div>') + '</div>';
+
+  return '<div class="kontent">' + avtomat + maqsad +
     '<div class="bolim"><div class="sar"><h2>Yangi vazifa</h2></div>' + forma +
       '<div class="kichik" style="margin-top:8px">Papa Karlo chatida oddiy gap bilan ham yozish mumkin: "Shanba 16:00 da Drujbada bo\'lishim kerak, yarim soat oldin eslat".</div></div>' +
     '<div id="vzXabar"></div>' +
@@ -40,6 +52,18 @@ PK.sahifa('vazifalar', function (d) {
 PK.ulash_vazifalar = function () {
   const x = document.getElementById('vzXabar');
   const xabar = (m, xato) => { if (x) x.innerHTML = '<div class="' + (xato ? 'xato' : 'bosh-quti') + '" style="margin:12px 0">' + PK.e(m) + '</div>'; };
+  const avt = async (b, a, p) => {
+    b.disabled = true;
+    try { const r = await PK.api(a, p); if (!r.ok) throw new Error(r.xato); PK.vzXabar = r.xabar; PK.yangila(); }
+    catch (err) { b.disabled = false; xabar(err.message, true); }
+  };
+  const at = document.getElementById('avtTugma');
+  if (at) at.onclick = () => {
+    const yoq = at.getAttribute('aria-checked') !== 'true';
+    if (yoq && !confirm('Avtomat yoqilsinmi? Papa Karlo belgilangan xodimlarga vazifani sizdan so\'ramasdan yuboradi.')) return;
+    avt(at, 'avtomat', { y: yoq ? '1' : '0' });
+  };
+  document.querySelectorAll('[data-avt]').forEach(b => b.onclick = () => avt(b, 'avtomat_xodim', { id: b.dataset.avt, y: b.getAttribute('aria-pressed') === 'true' ? '0' : '1' }));
   const f = document.getElementById('vzForma');
   if (f) {
     const izoh = document.getElementById('vzIzoh'), btn = f.querySelector('button');

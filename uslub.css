@@ -197,3 +197,11 @@ a.havola{color:inherit;text-decoration:none}
 .rasm-grid figure{margin:0;display:flex;flex-direction:column;gap:6px}
 .rasm-grid img{width:100%;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .rasm-grid .knopka{padding:0 8px;font-size:12px;text-align:center}
+
+/* Avtomat tugmasi va oylik maqsadlar (Vazifalar) */
+.avt{flex-shrink:0;width:56px;height:32px;border-radius:16px;border:none;background:var(--ram);padding:3px;cursor:pointer;transition:background .2s}
+.avt i{display:block;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.avt.on{background:#2E9E5B}.avt.on i{transform:translateX(24px)}.avt:disabled{opacity:.5}
+.avt-x.on{background:#2E9E5B;border-color:#2E9E5B;color:#fff}
+.mq{padding:8px 0}.mq-t{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}
+.mq-y{height:8px;border-radius:4px;background:var(--ram);overflow:hidden}.mq-y i{display:block;height:100%;background:#2E9E5B}.mq-y i.past{background:#D98A2B}
