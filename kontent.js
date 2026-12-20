@@ -27,22 +27,35 @@ PK.sahifa('kontent', function (d) {
     if (!d.egasi) return x.ssenariy ? '<button class="knopka" data-korish="' + e(x.id) + '">Ssenariyni ko\'rish</button>' : '';
     const id = e(x.id);
     if (x.holat === 'reja') return '<button class="knopka asosiy" data-yoz="' + id + '">Ssenariy yozish</button><button class="knopka" data-holat="rad" data-id="' + id + '">Kerak emas</button>';
-    if (x.holat === 'ssenariy') return '<button class="knopka yashil" data-holat="tasdiq" data-id="' + id + '">✅ Tasdiqlash</button><button class="knopka" data-qayta="' + id + '">Qayta yozish</button><button class="knopka" data-holat="rad" data-id="' + id + '">Rad etish</button>';
-    if (x.holat === 'tasdiq') return '<button class="knopka" data-korish="' + id + '">Ssenariyni ko\'rish</button>';
+    const anim = x.usul !== 'animatsiya' && x.tur !== 'post' ? '<button class="knopka" data-anim="' + id + '">🎬 Animatsiya qilsin</button>' : '';
+    if (x.holat === 'ssenariy') return '<button class="knopka yashil" data-holat="tasdiq" data-id="' + id + '">✅ Tasdiqlash</button><button class="knopka" data-qayta="' + id + '">Qayta yozish</button><button class="knopka" data-holat="rad" data-id="' + id + '">Rad etish</button>' + anim;
+    if (x.holat === 'tasdiq') return '<button class="knopka" data-korish="' + id + '">Ssenariyni ko\'rish</button>' + (x.usul === 'animatsiya' ? (d.videoUlangan ? '<button class="knopka" data-video="' + id + '">Video fayl</button>' : '') : x.kim ? '' : anim);
+    if (x.holat === 'elon') return '<button class="knopka" data-korish="' + id + '">Ssenariyni ko\'rish</button>';
     if (x.holat === 'rad') return '<button class="knopka" data-holat="reja" data-id="' + id + '">Qaytarish</button>';
     return '';
   };
 
+  const holatQatori = (x) => {
+    const odam = (d.odamlar || []).filter(o => o.tgId === x.kim)[0];
+    if (x.holat === 'elon') return '<div class="kichik">' + (/^https:\/\/(www\.)?instagram\.com\//.test(x.havola) ? '<a href="' + e(x.havola) + '" target="_blank" rel="noopener">Instagram\'da ochish</a>' : '') + (x.natija ? ' · ' + e(x.natija.korish) + ' ko\'rish, ' + e(x.natija.yozgan) + ' kishi yozdi' : '') + '</div>';
+    if (x.holat !== 'tasdiq' || x.usul !== 'siyomka' || !d.egasi) return '';
+    const L = (d.odamlar || []).filter(o => o.loyihalar.indexOf(x.loyiha) !== -1).concat([{ ism: 'O\'zim', tgId: 'men' }]);
+    return '<div class="kichik">' + (x.kim ? 'Suratga oladi: <b>' + e(odam ? odam.ism : 'O\'zingiz') + '</b>. O\'zgartirish:' : '<b>Kim suratga oladi?</b>') + '</div>' +
+      '<div class="chiplar">' + L.map(o => '<button class="chip-och' + (x.kim === o.tgId ? ' on' : '') + '" data-kim="' + e(x.id) + '" data-k="' + e(o.tgId) + '">' + e(o.ism) + '</button>').join('') + '</div>';
+  };
+
   const karta = (x) => '<div class="k-karta h-' + e(x.holat) + '">' +
-    '<div class="k-tepa"><span class="kichik">' + sanaNom(x.sana) + '</span><span class="nishon tur-' + e(x.tur) + '">' + e(TUR[x.tur] || x.tur) + '</span>' +
+    '<div class="k-tepa"><span class="kichik">' + sanaNom(x.sana) + '</span><span class="nishon tur-' + e(x.tur) + '">' + e(TUR[x.tur] || x.tur) + '</span>' + (x.usul === 'animatsiya' ? '<span class="nishon">🎬 Animatsiya</span>' : '') +
       (ruxsat.length > 1 && holat.loyiha === 'hammasi' ? '<span class="nishon">' + e(PK.nom(x.loyiha)) + '</span>' : '') +
       '<span class="holat hl-' + e(x.holat) + '">' + e(x.holatNomi) + '</span></div>' +
     '<div class="k-mavzu">' + e(x.mavzu) + '</div>' +
     '<div class="kichik">' + e(x.goya) + (x.maqsad ? ' <i>Maqsad: ' + e(x.maqsad) + '</i>' : '') + '</div>' +
     (x.izoh ? '<div class="kichik">Sizning izohingiz: ' + e(x.izoh) + '</div>' : '') +
+    holatQatori(x) +
     ssenariy(x) +
-    '<div class="k-tugmalar">' + tugmalar(x) + (x.ssenariy && x.holat !== 'rad' ? '<button class="knopka" data-rasm="' + e(x.id) + '">🖼 ' + (x.tur === 'reels' ? 'Muqova' : 'Rasmlar') + '</button>' : '') + '</div>' +
+    '<div class="k-tugmalar">' + (x.ssenariy && x.ssenariy.sahnalar && x.holat !== 'rad' ? '<button class="knopka asosiy" data-anko="' + e(x.id) + '">▶️ Animatsiyani ko\'rish</button>' : '') + tugmalar(x) + (x.ssenariy && x.holat !== 'rad' ? '<button class="knopka" data-rasm="' + e(x.id) + '">🖼 ' + (x.tur === 'reels' ? 'Muqova' : 'Rasmlar') + '</button>' : '') + '</div>' +
     '<div class="rasm-joy" id="rp-' + e(x.id) + '" hidden></div>' +
+    '<div class="anim-joy" id="an-' + e(x.id) + '" hidden></div>' +
     '<form class="qayta-forma" id="qf-' + e(x.id) + '" hidden><textarea placeholder="Nimani o\'zgartirish kerak? Masalan: qisqaroq, ko\'proq hazil, o\'quvchi gapirsin…" maxlength="1000"></textarea><button class="knopka asosiy" type="submit">Qayta yozdirish</button></form>' +
   '</div>';
 
@@ -52,7 +65,7 @@ PK.sahifa('kontent', function (d) {
 
   return '<div class="kontent">' +
     '<div class="bolim"><div class="sar"><h2>Kontent</h2><span class="son">' + (kutmoqda ? kutmoqda + ' ta tasdiq kutmoqda' : L.length + ' ta') + '</span></div>' +
-      '<div class="kichik">Papa Karlo reja va ssenariy yozadi, siz tasdiqlaysiz. Videoni xodim telefonda oladi. Hech narsa o\'zi e\'lon qilinmaydi.</div>' + reja + '</div>' +
+      '<div class="kichik">Papa Karlo reja va ssenariy yozadi, siz tasdiqlaysiz. Videoni odam oladi yoki Papa Karlo animatsiya qilib beradi. Hech narsa o\'zi e\'lon qilinmaydi.</div>' + reja + '</div>' +
     '<div id="k-xabar"></div>' +
     (L.length ? '<div class="k-royxat">' + L.map(karta).join('') + '</div>'
       : '<div class="oq"><div class="bosh-quti">Hali kontent yo\'q.' + (d.egasi ? ' "Haftalik reja" tugmasini bosing: Papa Karlo keyingi 7 kunga g\'oyalar beradi.' : '') + '</div></div>') +
@@ -84,8 +97,21 @@ PK.ulash_kontent = function (d) {
   document.querySelectorAll('[data-yoz]').forEach(b => b.onclick = async () => {
     if (await ish(b, 'Papa Karlo yozyapti… (~30 s)', 'kontent_yoz', { id: b.dataset.yoz })) PK.yangila();
   });
-  document.querySelectorAll('[data-holat]').forEach(b => b.onclick = async () => {
-    if (await ish(b, '…', 'kontent_holat', { id: b.dataset.id, h: b.dataset.holat })) PK.yangila();
+  const yangila = async r => { if (!r) return; await PK.yangila(); if (r.xabar) xabar(r.xabar); };
+  document.querySelectorAll('[data-holat]').forEach(b => b.onclick = async () => yangila(await ish(b, '…', 'kontent_holat', { id: b.dataset.id, h: b.dataset.holat })));
+  document.querySelectorAll('[data-kim]').forEach(b => b.onclick = async () => yangila(await ish(b, '…', 'kontent_kim', { id: b.dataset.kim, k: b.dataset.k })));
+  document.querySelectorAll('[data-video]').forEach(b => b.onclick = async () => yangila(await ish(b, '…', 'kontent_video', { id: b.dataset.video })));
+  document.querySelectorAll('[data-anim]').forEach(b => b.onclick = async () => yangila(await ish(b, 'Papa Karlo yozyapti… (~40 s)', 'kontent_yoz', { id: b.dataset.anim, usul: 'animatsiya' })));
+  document.querySelectorAll('[data-anko]').forEach(b => b.onclick = () => {
+    const joy = document.getElementById('an-' + b.dataset.anko), x = (d.elementlar || []).filter(z => z.id === b.dataset.anko)[0];
+    if (!joy || !x) return;
+    joy.hidden = !joy.hidden; b.textContent = joy.hidden ? '▶️ Animatsiyani ko\'rish' : 'Yopish';
+    joy.innerHTML = joy.hidden ? '' : '<canvas width="540" height="960" aria-label="Animatsiya"></canvas><div class="kichik">Ovozsiz ko\'rinish. Video faylda musiqa bo\'ladi.</div>';
+    if (joy.hidden) return;
+    const cv = joy.querySelector('canvas'), c = cv.getContext('2d'), v = { loyiha: x.loyiha, sahnalar: x.ssenariy.sahnalar }, L = PK_ANIM.davomiylik(v.sahnalar), t0 = performance.now();
+    const kadr = () => { if (!cv.isConnected) return; PK_ANIM.chiz(c, v, ((performance.now() - t0) / 1000) % (L + .6) > L ? L - .01 : ((performance.now() - t0) / 1000) % (L + .6)); requestAnimationFrame(kadr); };
+    const f = document.fonts && document.fonts.load ? Promise.all([500, 600, 700, 800].map(w => document.fonts.load(w + ' 40px Manrope'))) : Promise.resolve();
+    f.then(kadr, kadr);
   });
   document.querySelectorAll('[data-korish]').forEach(b => b.onclick = () => {
     const s = document.getElementById('ss-' + b.dataset.korish);
