@@ -64,7 +64,18 @@ PK.sahifa('marketing', function (d) {
     const ok = L.oquvchiKanal.length ? '<div class="karta"><h2 style="font-size:17px">Yangi o\'quvchilar qayerdan keldi</h2><div class="royxat">' +
       L.oquvchiKanal.map(x => '<div><span>' + e(x.nom) + '</span><b>' + x.soni + '</b></div>').join('') + '</div></div>' : '';
 
-    return h + '<div class="panjara">' + auditoriya + aloqa + ok + '</div>' + vaqt;
+    const T = jis && d.jisTadbir;
+    const tadbir = T ? '<div class="karta"><div class="bosh"><h2 style="font-size:17px;flex-grow:1">Lid obrabotka: ' + e(T.nom) + ' tadbiri</h2><span class="son">' + T.jami + ' lid</span></div>' +
+      '<div class="kpi">' + kpi('"Keladi"', fmt(T.keladi), T.keladiFoiz + '% (norma ' + T.norma + '%)', T.keladiFoiz < T.norma ? 'past' : 'yuq') +
+      kpi('Aniq keladi', fmt(T.aniq), 'tadbir oldidan tasdiqlangan') +
+      kpi('Qo\'ng\'iroq kutmoqda', fmt(T.kutmoqda), T.kutmoqda ? '2 soatdan ko\'p' : '', T.kutmoqda ? 'past' : '') +
+      kpi('Qayta qo\'ng\'iroq', fmt(T.qayta), T.qayta ? 'bir kundan beri' : '', T.qayta ? 'past' : '') + '</div>' +
+      (T.holatlar.length ? '<div class="royxat">' + T.holatlar.map(x => '<div><span>' + e(x.nom) + '</span><b>' + x.soni + '</b></div>').join('') + '</div>' : '') +
+      (T.operatorlar.length ? '<div class="jadval"><table><thead><tr><th>Operator</th><th class="r">Lid</th><th class="r">Keladi</th><th class="r">Ko\'tarmadi</th><th class="r">Holatsiz</th><th style="width:130px">Konversiya</th></tr></thead><tbody>' +
+        T.operatorlar.map(o => '<tr><td style="font-weight:700">' + e(o.ism) + '</td><td class="r">' + o.lid + '</td><td class="r"><b>' + o.keladi + '</b></td><td class="r">' + o.kotarmadi + '</td><td class="r">' + o.holatsiz + '</td><td>' + bar(o.lid ? Math.round(o.keladi / o.lid * 100) : 0, o.lid && o.keladi / o.lid * 100 < T.norma) + '</td></tr>').join('') + '</tbody></table></div>' : '') +
+      (T.kunlar.length ? '<div class="kichik">Kunlar bo\'yicha: ' + T.kunlar.map(x => (x.sana % 100) + '.' + String(Math.floor(x.sana / 100) % 100).padStart(2, '0') + ' — ' + x.soni).join(', ') + '</div>' : '') +
+      '<div class="kichik">"Lid obrabotka | Yangi" jadvalidan, faqat o\'qiladi. Ismlar va raqamlar bu yerda ko\'rsatilmaydi.</div></div>' : '';
+    return h + tadbir + '<div class="panjara">' + auditoriya + aloqa + ok + '</div>' + vaqt;
   }).join('');
 
   const egasi = d.egasi;
