@@ -55,12 +55,15 @@
   const ODAM = {
     yigit: { kiyim: 'U', shim: '#27364F', soch: '#2B211E', bo: .96 }, qiz: { kiyim: '#F59E4C', shim: '#5B3B8C', soch: '#4A2A1C', bo: .95, uzun: 1 },
     ustoz: { kiyim: '#2F4A6D', shim: '#1F2A3C', soch: '#3A2C25', bo: 1.05, koz: 1, galstuk: 1 }, ona: { kiyim: '#B4487A', shim: '#5A2440', soch: '#2A1B18', bo: 1.03, turmak: 1 },
-    ota: { kiyim: '#4C7A5B', shim: '#33302C', soch: '#2A2522', bo: 1.07, moylov: 1 }
+    ota: { kiyim: '#4C7A5B', shim: '#33302C', soch: '#2A2522', bo: 1.07, moylov: 1 },
+    papa: { kiyim: '#1E2A55', shim: '#1B2238', soch: '#ECE9E4', bo: 1.02, koz: 1.15, moylov: 1, doppi: 1, soqol: 1, bantik: 1 },   // Papa Karlo: ilova rasmidagidek
+    bola: { kiyim: '#2B4C7E', shim: '#1F2A3C', soch: '#2B211E', bo: .8, sumka: 1 }, qizcha: { kiyim: '#2B4C7E', shim: '#1F2A3C', soch: '#3B2418', bo: .78, sumka: 1, kokil: 1 },
+    robot: { kiyim: '#7C8BA1', shim: '#5A6678', soch: '#28E0FF', bo: .95, robot: 1 }
   };
   /** Vektor qahramon. o: {kim, kay, gapir, yon (1 — o'ngdan, -1 — chapdan kiradi)}. Kayfiyat: xursand | oylanmoqda | hayron | korsatmoqda | sakramoqda | oqimoqda | telefonda */
   function qahramon(c, x, y, m, o, rang, t) {
     if (t <= 0) return;
-    const D = ODAM[o.kim] || ODAM.yigit, kay = o.kay, kir = chiq(t / .7), yur = t < .7, ky = D.kiyim === 'U' ? rang : D.kiyim, teri = '#F3C29B', soch = D.soch, kz = '#231815';
+    const D = ODAM[o.kim] || ODAM.yigit, kay = o.kay, kir = chiq(t / .7), yur = t < .7, ky = D.kiyim === 'U' ? rang : D.kiyim, teri = D.robot ? '#D7DEE8' : '#F3C29B', soch = D.soch, kz = '#231815';
     const sak = kay === 'sakramoqda' && !yur ? Math.abs(Math.sin(t * 5)) : 0, naf = Math.sin(t * 2.6) * 5 + (yur ? Math.abs(Math.sin(t * 14)) * -16 : 0), yumuq = (t % 2.7) > 2.56;
     c.save(); c.translate(x + (1 - kir) * 760 * (o.yon || -1), y); c.scale(m * D.bo, m * D.bo); c.lineCap = 'round'; c.lineJoin = 'round';
     c.fillStyle = 'rgba(0,0,0,' + (.17 - sak * .08) + ')'; c.beginPath(); c.ellipse(0, 6, 165 - sak * 45, 20 - sak * 6, 0, 0, 7); c.fill();
@@ -82,6 +85,9 @@
     if (D.uzun || D.turmak) { c.beginPath(); c.moveTo(-92, -305 + naf); c.quadraticCurveTo(0, -335 + naf, 92, -305 + naf); c.bezierCurveTo(140, -280 + naf, 128, -120, 176, 12); c.quadraticCurveTo(0, 46, -176, 12); c.bezierCurveTo(-128, -120, -140, -280 + naf, -92, -305 + naf); c.fill(); }
     else { quti(c, -134, -308 + naf, 268, 318 - naf, 82); c.fill(); }
     c.fillStyle = 'rgba(255,255,255,.93)'; c.beginPath(); c.moveTo(-50, -308 + naf); c.lineTo(50, -308 + naf); c.lineTo(0, (D.galstuk ? -190 : -232) + naf); c.closePath(); c.fill();
+    if (D.bantik) { c.fillStyle = '#F2A63B'; [-1, 1].forEach(q => { c.beginPath(); c.moveTo(0, -292 + naf); c.lineTo(q * 52, -318 + naf); c.lineTo(q * 52, -262 + naf); c.closePath(); c.fill(); }); c.beginPath(); c.arc(0, -290 + naf, 14, 0, 7); c.fill(); }
+    if (D.sumka) { c.strokeStyle = '#E5484D'; c.lineWidth = 22; [-1, 1].forEach(q => { c.beginPath(); c.moveTo(q * 84, -296 + naf); c.lineTo(q * 100, -120); c.stroke(); }); }
+    if (D.robot) { c.fillStyle = '#152033'; quti(c, -62, -230 + naf, 124, 84, 18); c.fill(); c.fillStyle = (t % 1.6) < .8 ? '#28E0FF' : '#FF6A3D'; c.beginPath(); c.arc(0, -188 + naf, 18, 0, 7); c.fill(); }
     if (D.galstuk) { c.fillStyle = '#E5484D'; c.beginPath(); c.moveTo(-14, -300 + naf); c.lineTo(14, -300 + naf); c.lineTo(20, -190 + naf); c.lineTo(0, -160 + naf); c.lineTo(-20, -190 + naf); c.closePath(); c.fill(); }
     if (kay === 'oqimoqda' || kay === 'telefonda') {
       qol(-1, -190, -110, -78, -128 + naf); qol(1, 190, -110, 78, -128 + naf);
@@ -93,16 +99,35 @@
     }
     c.fillStyle = teri; c.fillRect(-34, -350 + naf, 68, 56);
     c.save(); c.translate(0, bosh); c.rotate(egil);
+    if (D.robot) {   // Nurli3d roboti: ekran-yuz, antenna
+      c.strokeStyle = '#9AA7B8'; c.lineWidth = 12; c.beginPath(); c.moveTo(0, -140); c.lineTo(0, -205); c.stroke(); c.fillStyle = (t % 1.2) < .6 ? '#FF6A3D' : '#FFD25A'; c.beginPath(); c.arc(0, -215, 20, 0, 7); c.fill();
+      c.fillStyle = '#B8C3D2'; [-1, 1].forEach(q => { quti(c, q * 150 - 22, -40, 44, 90, 16); c.fill(); });
+      c.fillStyle = teri; quti(c, -150, -145, 300, 290, 70); c.fill(); c.fillStyle = '#152033'; quti(c, -116, -100, 232, 190, 46); c.fill();
+      c.fillStyle = soch; [-48, 48].forEach(q => { c.beginPath(); if (yumuq) c.fillRect(q - 22, 2, 44, 8); else c.ellipse(q, 0 + (kay === 'oylanmoqda' ? -8 : 0), kay === 'hayron' ? 22 : 18, kay === 'sakramoqda' ? 8 : kay === 'hayron' ? 28 : 24, 0, 0, 7); c.fill(); });
+      c.strokeStyle = soch; c.lineWidth = 9; c.beginPath();
+      if (o.gapir) { const og = Math.abs(Math.sin(t * 9) * Math.sin(t * 5.3 + 1)); c.ellipse(0, 54, 26, 5 + og * 14, 0, 0, 7); c.fillStyle = soch; c.fill(); }
+      else if (kay === 'hayron') { c.arc(0, 56, 12, 0, 7); c.stroke(); } else { c.moveTo(-30, 48); c.quadraticCurveTo(0, kay === 'oylanmoqda' ? 50 : 72, 30, 48); c.stroke(); }
+      c.restore();
+    } else {
     if (D.turmak) { c.fillStyle = soch; c.beginPath(); c.arc(0, -172, 58, 0, 7); c.fill(); }
+    if (D.kokil) { c.fillStyle = soch; [-1, 1].forEach(q => { c.beginPath(); c.ellipse(q * 182, -10 + Math.sin(t * 2 + q) * 6, 46, 70, q * .35, 0, 7); c.fill(); c.fillStyle = '#FF7AA8'; c.beginPath(); c.arc(q * 156, -66, 20, 0, 7); c.fill(); c.fillStyle = soch; }); }
     c.fillStyle = teri; [-148, 148].forEach(q => { c.beginPath(); c.arc(q, 12, 29, 0, 7); c.fill(); });
     c.beginPath(); c.ellipse(0, 0, 148, 154, 0, 0, 7); c.fill();
+    if (D.soqol) { c.fillStyle = soch; c.beginPath(); c.moveTo(-146, 10); c.bezierCurveTo(-150, 150, -70, 230, 0, 236); c.bezierCurveTo(70, 230, 150, 150, 146, 10); c.bezierCurveTo(120, 70, 80, 104, 0, 108); c.bezierCurveTo(-80, 104, -120, 70, -146, 10); c.fill(); c.fillStyle = teri; c.beginPath(); c.ellipse(0, 84, 52, 34, 0, 0, 7); c.fill(); }
     c.fillStyle = soch; c.beginPath();
     if (D.uzun) { c.moveTo(-158, 40); c.bezierCurveTo(-192, -218, 192, -218, 158, 40); c.bezierCurveTo(140, -50, 110, -84, 40, -92); c.bezierCurveTo(-20, -60, -100, -50, -158, 40); }
     else if (D.turmak) { c.moveTo(-156, 24); c.bezierCurveTo(-188, -216, 188, -216, 156, 24); c.bezierCurveTo(130, -60, 70, -104, 0, -108); c.bezierCurveTo(-70, -104, -130, -60, -156, 24); }
+    else if (D.doppi) { [-1, 1].forEach(q => { c.moveTo(q * 152, 20); c.ellipse(q * 140, -40, 30, 62, q * .2, 0, 7); }); }
+    else if (D.kokil) { c.moveTo(-156, 10); c.bezierCurveTo(-184, -218, 184, -218, 156, 10); c.bezierCurveTo(130, -60, 60, -96, 0, -80); c.bezierCurveTo(-60, -96, -130, -60, -156, 10); }
     else if (D.galstuk) { c.moveTo(-156, 0); c.bezierCurveTo(-182, -222, 182, -222, 156, 0); c.bezierCurveTo(140, -60, 120, -92, 84, -100); c.bezierCurveTo(10, -84, -70, -92, -96, -112); c.bezierCurveTo(-124, -80, -146, -50, -156, 0); }
     else { c.moveTo(-154, 4); c.bezierCurveTo(-182, -216, 182, -216, 154, 4); c.bezierCurveTo(126, -66, 66, -96, 8, -70); c.bezierCurveTo(-46, -98, -124, -66, -154, 4); }
     c.fill();
     if (D.uzun) { c.fillStyle = '#FFD25A'; c.beginPath(); c.arc(112, -84, 17, 0, 7); c.fill(); }
+    if (D.doppi) {   // o'zbek doppisi: qora, oq bodom naqsh
+      c.fillStyle = '#16181D'; c.beginPath(); c.moveTo(-150, -78); c.lineTo(-122, -206); c.quadraticCurveTo(0, -236, 122, -206); c.lineTo(150, -78); c.quadraticCurveTo(0, -104, -150, -78); c.fill();
+      c.strokeStyle = '#F4F1EA'; c.lineWidth = 7; c.beginPath(); c.moveTo(-146, -96); c.quadraticCurveTo(0, -122, 146, -96); c.stroke();
+      c.fillStyle = '#F4F1EA'; [-1, 1].forEach(q => { c.save(); c.translate(q * 62, -158); c.rotate(q * -.35); c.beginPath(); c.moveTo(-30, 6); c.bezierCurveTo(-30, -18, 22, -22, 30, -2); c.bezierCurveTo(18, 2, 8, 14, -30, 6); c.fill(); c.restore(); c.fillStyle = '#F4F1EA'; });
+    }
     const past = band ? 12 : 0, yx = kay === 'oylanmoqda' ? 7 : 0, yy = kay === 'oylanmoqda' ? -8 : past;
     [-56, 56].forEach(q => {
       if (yumuq) { c.strokeStyle = kz; c.lineWidth = 9; c.beginPath(); c.moveTo(q - 18, 14); c.lineTo(q + 18, 14); c.stroke(); }
@@ -110,7 +135,7 @@
       else { const r = kay === 'hayron' ? 24 : 18; c.fillStyle = kz; c.beginPath(); c.ellipse(q + yx, 12 + yy, r * .85, r, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(q + 6 + yx, 4 + yy, 6, 0, 7); c.fill(); }
       if (D.uzun || D.turmak) { c.strokeStyle = kz; c.lineWidth = 6; const z = q > 0 ? 1 : -1; c.beginPath(); c.moveTo(q + z * 14, 0 + yy); c.lineTo(q + z * 27, -9 + yy); c.stroke(); }
       c.strokeStyle = soch; c.lineWidth = D.uzun || D.turmak ? 7 : 10; const yq = kay === 'hayron' ? -44 : -32; c.beginPath(); c.moveTo(q - 24, yq + (kay === 'oylanmoqda' && q > 0 ? -12 : 0)); c.quadraticCurveTo(q, yq - 13, q + 24, yq); c.stroke();
-      if (D.koz) { c.strokeStyle = '#1B2430'; c.lineWidth = 7; c.beginPath(); c.arc(q, 12, 40, 0, 7); c.stroke(); }
+      if (D.koz) { c.strokeStyle = '#1B2430'; c.lineWidth = 7 * D.koz; c.beginPath(); c.arc(q, 12, 40 * D.koz, 0, 7); c.stroke(); }
     });
     if (D.koz) { c.beginPath(); c.moveTo(-16, 10); c.lineTo(16, 10); c.stroke(); }
     c.fillStyle = 'rgba(232,96,84,.28)'; [-94, 94].forEach(q => { c.beginPath(); c.arc(q, 56, 22, 0, 7); c.fill(); });
@@ -121,8 +146,10 @@
     else if (kay === 'oylanmoqda') { c.moveTo(-24, 80); c.quadraticCurveTo(4, 72, 30, 82); c.stroke(); }
     else if (band) { c.moveTo(-30, 76); c.quadraticCurveTo(0, 96, 30, 76); c.stroke(); }
     else { c.moveTo(-46, 64); c.quadraticCurveTo(0, 124, 46, 64); c.closePath(); c.fill(); }
-    if (D.moylov) { c.fillStyle = soch; c.beginPath(); c.moveTo(0, 50); c.bezierCurveTo(-30, 34, -62, 50, -70, 70); c.bezierCurveTo(-40, 72, -18, 70, 0, 60); c.bezierCurveTo(18, 70, 40, 72, 70, 70); c.bezierCurveTo(62, 50, 30, 34, 0, 50); c.fill(); }
+    if (D.moylov && D.soqol) { c.fillStyle = soch; c.beginPath(); c.ellipse(-34, 62, 40, 18, -.2, 0, 7); c.ellipse(34, 62, 40, 18, .2, 0, 7); c.fill(); }
+    else if (D.moylov) { c.fillStyle = soch; c.beginPath(); c.moveTo(0, 50); c.bezierCurveTo(-30, 34, -62, 50, -70, 70); c.bezierCurveTo(-40, 72, -18, 70, 0, 60); c.bezierCurveTo(18, 70, 40, 72, 70, 70); c.bezierCurveTo(62, 50, 30, 34, 0, 50); c.fill(); }
     c.restore();
+    }
     if (!band) {
       if (yur) qol(1, 190, -170, 150 - Math.sin(t * 14) * 50, -95);
       else if (kay === 'sakramoqda') qol(1, 215, -330, 205, -440 - sak * 30);

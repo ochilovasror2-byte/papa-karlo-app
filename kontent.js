@@ -116,7 +116,7 @@ PK.ulash_kontent = function (d) {
     f.then(kadr, kadr);
   });
   // ---- Ovoz va qahramon tanlash (faqat egasi) ----
-  const QN = { yoq: 'Hech kim', yigit: 'Yigit', qiz: 'Qiz', ustoz: 'Ustoz', ona: 'Ona', ota: 'Ota' }, KIMLAR = ['yigit', 'qiz', 'ustoz', 'ona', 'ota'];
+  const QN = { yoq: 'Hech kim', yigit: 'Yigit', qiz: 'Qiz', ustoz: 'Ustoz', ona: 'Ona', ota: 'Ota', papa: 'Papa', bola: 'Bola', qizcha: 'Qizcha', robot: 'Robot' }, KIMLAR = ['papa', 'yigit', 'qiz', 'bola', 'qizcha', 'ustoz', 'ona', 'ota', 'robot'];
   const ovozOl = async () => {
     if (PK._ovoz && Date.now() - PK._ovoz.t < 7 * 60e3) return PK._ovoz.r;
     const r = await PK.api('ovoz_royxat'); if (!r.ok) throw new Error(r.xato || 'Xato');
