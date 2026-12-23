@@ -53,14 +53,15 @@ PK.sahifa('kontent', function (d) {
     (x.izoh ? '<div class="kichik">Sizning izohingiz: ' + e(x.izoh) + '</div>' : '') +
     holatQatori(x) +
     ssenariy(x) +
-    '<div class="k-tugmalar">' + (x.ssenariy && x.ssenariy.sahnalar && x.holat !== 'rad' ? '<button class="knopka asosiy" data-anko="' + e(x.id) + '">▶️ Animatsiyani ko\'rish</button>' : '') + tugmalar(x) + (x.ssenariy && x.holat !== 'rad' ? '<button class="knopka" data-rasm="' + e(x.id) + '">🖼 ' + (x.tur === 'reels' ? 'Muqova' : 'Rasmlar') + '</button>' : '') + '</div>' +
+    '<div class="k-tugmalar">' + (x.ssenariy && x.ssenariy.sahnalar && x.holat !== 'rad' ? '<button class="knopka asosiy" data-anko="' + e(x.id) + '">▶️ Animatsiyani ko\'rish</button>' : '') + tugmalar(x) + (d.egasi && x.usul === 'animatsiya' && x.ssenariy && x.ssenariy.sahnalar && ['rad', 'elon'].indexOf(x.holat) === -1 ? '<button class="knopka" data-sozla="' + e(x.id) + '">🎙 Ovoz va qahramonlar</button>' : '') + (x.ssenariy && x.holat !== 'rad' ? '<button class="knopka" data-rasm="' + e(x.id) + '">🖼 ' + (x.tur === 'reels' ? 'Muqova' : 'Rasmlar') + '</button>' : '') + '</div>' +
     '<div class="rasm-joy" id="rp-' + e(x.id) + '" hidden></div>' +
     '<div class="anim-joy" id="an-' + e(x.id) + '" hidden></div>' +
+    '<div class="oz-joy" id="oz-' + e(x.id) + '" hidden></div>' +
     '<form class="qayta-forma" id="qf-' + e(x.id) + '" hidden><textarea placeholder="Nimani o\'zgartirish kerak? Masalan: qisqaroq, ko\'proq hazil, o\'quvchi gapirsin…" maxlength="1000"></textarea><button class="knopka asosiy" type="submit">Qayta yozdirish</button></form>' +
   '</div>';
 
   const reja = d.egasi
-    ? '<div class="k-reja">' + rejaLoy.map(l => '<button class="knopka asosiy" data-reja="' + e(l) + '">+ Haftalik reja: ' + e(PK.nom(l)) + '</button>').join('') + '</div>'
+    ? '<div class="k-reja">' + rejaLoy.map(l => '<button class="knopka asosiy" data-reja="' + e(l) + '">+ Haftalik reja: ' + e(PK.nom(l)) + '</button>').join('') + '<button class="knopka" id="doimiy-tugma">🎙 Doimiy ovoz va qahramonlar</button></div><div class="oz-joy" id="doimiy" hidden></div>'
     : '';
 
   return '<div class="kontent">' +
@@ -73,7 +74,8 @@ PK.sahifa('kontent', function (d) {
 });
 
 PK.ulash_kontent = function (d) {
-  const { e } = PK;
+  const { e, holat } = PK;
+  const ruxsat = (holat.foydalanuvchi && holat.foydalanuvchi.loyihalar) || [];
   const xabar = (m, xato) => { const el = document.getElementById('k-xabar'); if (el) el.innerHTML = m ? '<div class="' + (xato ? 'xato' : 'k-ok') + '">' + e(m) + '</div>' : ''; };
   const ish = async (btn, matn, a, q) => {
     document.querySelectorAll('.kontent button').forEach(b => b.disabled = true);
@@ -113,6 +115,83 @@ PK.ulash_kontent = function (d) {
     const f = document.fonts && document.fonts.load ? Promise.all([500, 600, 700, 800].map(w => document.fonts.load(w + ' 40px Manrope'))) : Promise.resolve();
     f.then(kadr, kadr);
   });
+  // ---- Ovoz va qahramon tanlash (faqat egasi) ----
+  const QN = { yoq: 'Hech kim', yigit: 'Yigit', qiz: 'Qiz', ustoz: 'Ustoz', ona: 'Ona', ota: 'Ota' }, KIMLAR = ['yigit', 'qiz', 'ustoz', 'ona', 'ota'];
+  const ovozOl = async () => {
+    if (PK._ovoz && Date.now() - PK._ovoz.t < 7 * 60e3) return PK._ovoz.r;
+    const r = await PK.api('ovoz_royxat'); if (!r.ok) throw new Error(r.xato || 'Xato');
+    PK._ovoz = { t: Date.now(), r: r }; return r;
+  };
+  let pleer = null, pleerBtn = null;
+  const tingla = (b, url) => {
+    if (pleer) { pleer.pause(); if (pleerBtn) pleerBtn.textContent = '▶️'; }
+    if (pleerBtn === b) { pleer = pleerBtn = null; return; }
+    pleer = new Audio(url); pleerBtn = b; b.textContent = '⏸';
+    pleer.onended = pleer.onerror = () => { b.textContent = '▶️'; pleer = pleerBtn = null; };
+    pleer.play().catch(() => { b.textContent = '▶️'; xabar('Namunani ochib bo\'lmadi, panelni yopib qayta oching', true); });
+  };
+  const avtChiz = joy => joy.querySelectorAll('canvas[data-av]').forEach(c => PK_ANIM.avatar(c.getContext('2d'), c.dataset.av, c.dataset.loy));
+  const avtTugma = (kim, loy, on, attr) => '<button class="avt-tugma' + (on ? ' on' : '') + '" ' + attr + ' aria-pressed="' + !!on + '">' + (kim === 'yoq' ? '<span class="avt-yoq">✕</span>' : '<canvas width="54" height="72" data-av="' + e(kim) + '" data-loy="' + e(loy) + '"></canvas>') + '<span>' + e(QN[kim]) + '</span></button>';
+  const ovozRoyxati = (O, tanlangan, bosh) => {
+    if (!O.ulangan) return '<div class="kichik">Ovozlarni ko\'rish va tinglash uchun VoiceLab kalitini Papa Karlo sozlamalariga qo\'shing (VOICELAB_KEY). Hozircha ro\'yxatdagi birinchi erkak ovozi ishlatiladi.</div>';
+    if (O.xato) return '<div class="xato">' + e(O.xato) + '</div>';
+    const g = { erkak: 'Erkak ovozlar', ayol: 'Ayol ovozlar', '': 'Boshqa' };
+    return '<div class="ov-royxat">' + '<div class="ov-qator"><button class="chip-och ov-tanla' + (!tanlangan ? ' on' : '') + '" data-ov="">' + e(bosh) + '</button></div>' +
+      Object.keys(g).map(j => { const L = O.ovozlar.filter(v => v.jins === j); return L.length ? '<div class="ov-guruh">' + g[j] + '</div>' + L.map(v => '<div class="ov-qator"><button class="chip-och ov-tanla' + (tanlangan === v.nom ? ' on' : '') + '" data-ov="' + e(v.nom) + '">' + e(v.nom) + '</button>' + (v.izoh ? '<span class="kichik">' + e(v.izoh) + '</span>' : '') + (v.namuna ? '<button class="ov-tingla" data-tingla="' + e(v.namuna) + '" aria-label="' + e(v.nom) + ' ovozini tinglash">▶️</button>' : '') + '</div>').join('') : ''; }).join('') + '</div>';
+  };
+  const sahnaMatn = s => [s.sarlavha, s.matn].concat(s.bandlar || []).filter(Boolean).join(' · ').slice(0, 70);
+  const kontentPanel = async (x, joy) => {
+    joy.innerHTML = '<div class="kichik">Yuklanyapti…</div>';
+    let O; try { O = await ovozOl(); } catch (err) { O = { ulangan: true, xato: err.message, ovozlar: [] }; }
+    const D = (O.sozlama || d.ovozSozlama || {})[x.loyiha] || {}, S = x.ssenariy.sahnalar;
+    joy.innerHTML = '<div class="oz-bolim"><b>🎙 Diktor ovozi</b>' + ovozRoyxati(O, x.ovoz, 'Biznesning doimiy ovozi' + (D.ovoz ? ' (' + D.ovoz + ')' : ' (avtomatik)')) + '</div>' +
+      '<div class="oz-bolim"><b>🧑 Sahnalardagi qahramonlar</b>' + S.map((s, i) => ['royxat', 'solishtir'].indexOf(s.tur) !== -1 ? '' :
+        '<div class="sh-qator"><div class="kichik">' + (i + 1) + '. ' + e(sahnaMatn(s)) + '</div><div class="avt-qator">' + ['yoq'].concat(KIMLAR).map(k => avtTugma(k, x.loyiha, (s.kim || 'yigit') === k, 'data-sh="' + i + '" data-k="' + k + '"')).join('') + '</div>' +
+        (s.tur === 'suhbat' ? '<div class="kichik">Javob beradi:</div><div class="avt-qator">' + ['yoq'].concat(KIMLAR).map(k => avtTugma(k, x.loyiha, (s.kim2 || 'yoq') === k, 'data-sh="' + i + '" data-k2="' + k + '"')).join('') + '</div>' : '') + '</div>').join('') + '</div>' +
+      '<div class="kichik">O\'zgarish darhol saqlanadi. "▶️ Animatsiyani ko\'rish" bilan tekshiring; ovoz video faylda eshitiladi.</div>';
+    avtChiz(joy);
+    joy.querySelectorAll('[data-tingla]').forEach(b => b.onclick = () => tingla(b, b.dataset.tingla));
+    const saqla = async (b, a, q, keyin) => {
+      joy.querySelectorAll('button').forEach(z => z.disabled = true); xabar('');
+      try { const r = await PK.api(a, q); if (!r.ok) throw new Error(r.xato || 'Xato'); keyin(); xabar(r.xabar); } catch (err) { xabar(err.message, true); }
+      kontentPanel(x, joy);
+    };
+    joy.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => saqla(b, 'kontent_ovoz', { id: x.id, o: b.dataset.ov }, () => { x.ovoz = b.dataset.ov; }));
+    joy.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => {
+      const i = +b.dataset.sh, s = S[i], k = b.dataset.k || s.kim || 'yigit', k2 = b.dataset.k2 || '';
+      saqla(b, 'kontent_sahna', { id: x.id, i: i, k: k, k2: k2 }, () => { s.kim = k; if (k2) s.kim2 = k2; if (k === 'yoq') s.qahramon = 'yoq'; else if (s.qahramon === 'yoq') s.qahramon = 'xursand'; });
+    });
+  };
+  document.querySelectorAll('[data-sozla]').forEach(b => b.onclick = () => {
+    const joy = document.getElementById('oz-' + b.dataset.sozla), x = (d.elementlar || []).filter(z => z.id === b.dataset.sozla)[0];
+    if (!joy || !x) return;
+    joy.hidden = !joy.hidden; b.classList.toggle('asosiy', !joy.hidden);
+    if (!joy.hidden) kontentPanel(x, joy); else { joy.innerHTML = ''; if (pleer) pleer.pause(); }
+  });
+  const doimiyPanel = async joy => {
+    joy.innerHTML = '<div class="kichik">Yuklanyapti…</div>';
+    let O; try { O = await ovozOl(); } catch (err) { O = { ulangan: true, xato: err.message, ovozlar: [] }; }
+    const loy = holat.loyiha === 'hammasi' ? ruxsat : [holat.loyiha], Sz = O.sozlama || {};
+    joy.innerHTML = loy.map(l => { const D = Sz[l] || {}, q = D.qahramonlar || []; return '<div class="oz-bolim" data-loy="' + e(l) + '"><b>' + e(PK.nom(l)) + '</b>' +
+      '<div class="kichik">Diktor:</div>' + ovozRoyxati(O, D.ovoz || '', 'Avtomatik (birinchi erkak ovozi)') +
+      '<div class="kichik">Qahramonlar (Papa Karlo faqat shulardan tanlaydi; hech biri belgilanmasa, hammasidan):</div><div class="avt-qator">' + KIMLAR.map(k => avtTugma(k, l, q.indexOf(k) !== -1, 'data-dq="' + k + '"')).join('') + '</div>' +
+      '<button class="knopka asosiy" data-dsaqla>Saqlash</button></div>'; }).join('');
+    avtChiz(joy);
+    joy.querySelectorAll('[data-tingla]').forEach(b => b.onclick = () => tingla(b, b.dataset.tingla));
+    joy.querySelectorAll('.oz-bolim').forEach(bl => {
+      bl.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => { bl.querySelectorAll('[data-ov]').forEach(z => z.classList.remove('on')); b.classList.add('on'); });
+      bl.querySelectorAll('[data-dq]').forEach(b => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });
+      bl.querySelector('[data-dsaqla]').onclick = async ev => {
+        const ov = bl.querySelector('[data-ov].on'), q = [...bl.querySelectorAll('[data-dq].on')].map(z => z.dataset.dq).join(',');
+        ev.target.disabled = true; xabar('');
+        try { const r = await PK.api('ovoz_doimiy', { p: bl.dataset.loy, o: ov ? ov.dataset.ov : '', q: q }); if (!r.ok) throw new Error(r.xato || 'Xato'); PK._ovoz = null; d.ovozSozlama = Object.assign({}, d.ovozSozlama, { [bl.dataset.loy]: { ovoz: ov ? ov.dataset.ov : '', qahramonlar: q ? q.split(',') : [] } }); xabar(r.xabar); }
+        catch (err) { xabar(err.message, true); }
+        ev.target.disabled = false;
+      };
+    });
+  };
+  const dt = document.getElementById('doimiy-tugma');
+  if (dt) dt.onclick = () => { const joy = document.getElementById('doimiy'); joy.hidden = !joy.hidden; dt.classList.toggle('asosiy', !joy.hidden); if (!joy.hidden) doimiyPanel(joy); else { joy.innerHTML = ''; if (pleer) pleer.pause(); } };
   document.querySelectorAll('[data-korish]').forEach(b => b.onclick = () => {
     const s = document.getElementById('ss-' + b.dataset.korish);
     if (s) { s.hidden = !s.hidden; b.textContent = s.hidden ? 'Ssenariyni ko\'rish' : 'Yopish'; }

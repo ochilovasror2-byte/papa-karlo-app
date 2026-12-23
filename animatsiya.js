@@ -246,5 +246,10 @@
     V.forEach(v => { const s = A.createBufferSource(), g = A.createGain(); g.gain.value = 1.15; s.buffer = v.buffer; s.connect(g); g.connect(A.destination); s.start(v.bosh); });
     return A.startRendering();
   }
-  G.PK_ANIM = { W: W, H: H, chiz: chiz, davomiylik: davomiylik, boshlar: boshlar, musiqa: musiqa };
+  /** Kichik avatar rasmi (tanlash tugmalari uchun): c — kichik canvas konteksti */
+  function avatar(c, kim, loy) {
+    const w = c.canvas.width, h = c.canvas.height, U = USLUB[loy] || USLUB['5skills'];
+    c.clearRect(0, 0, w, h); qahramon(c, w / 2, h * .97, h / 800, { kim: kim, kay: 'xursand' }, U.kiyim, 1.3);
+  }
+  G.PK_ANIM = { W: W, H: H, chiz: chiz, davomiylik: davomiylik, boshlar: boshlar, musiqa: musiqa, avatar: avatar, QAHRAMONLAR: Object.keys(ODAM) };
 })(typeof window !== 'undefined' ? window : globalThis);
