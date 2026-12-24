@@ -51,16 +51,16 @@
         r.sozlama = j.sozlama; xabar('✓ Saqlandi'); if (keyin) await keyin(j);
       } catch (err) { xabar(err.message); }
     };
-    joy.querySelectorAll('[data-til]').forEach(b => b.onclick = () => saqla({ t: b.dataset.til }, async j => {
+    joy.querySelectorAll('[data-til]').forEach(b => b.onclick = () => saqla({ til: b.dataset.til }, async j => {
       PK.tilQoy(j.sozlama.til);
-      const n = await api('sozlama', { t: j.sozlama.til }).catch(() => null);   // ovozlar yangi tilda
+      const n = await api('sozlama', { til: j.sozlama.til }).catch(() => null);   // ovozlar yangi tilda
       if (n && n.ok && document.getElementById('sozIch')) chiz(n);
       PK.yangila();
     }));
-    joy.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => saqla({ o: b.dataset.ov }, () => {
+    joy.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => saqla({ ovoz: b.dataset.ov }, () => {
       joy.querySelectorAll('[data-ov]').forEach(x => x.classList.toggle('on', x === b));
     }));
-    joy.querySelectorAll('[data-rejim]').forEach(b => b.onclick = () => saqla({ r: b.dataset.rejim }, () => {
+    joy.querySelectorAll('[data-rejim]').forEach(b => b.onclick = () => saqla({ rejim: b.dataset.rejim }, () => {
       joy.querySelectorAll('[data-rejim]').forEach(x => x.classList.toggle('on', x === b));
     }));
     joy.querySelectorAll('[data-tingla]').forEach(b => b.onclick = () => tingla(b, b.dataset.tingla));
