@@ -82,9 +82,9 @@ PK.sahifa('marketing', function (d) {
   const xulosa = '<div class="xulosa"><div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:17px;flex-grow:1">Papa Karlo: marketolog xulosasi</h2>' +
     (egasi ? '<button class="knopka" id="mXulosaYoz" style="padding:0 12px">Yozdirish</button>' : '') + '</div>' +
     '<div id="mXulosa" class="kichik" style="color:var(--och)">' + (egasi ? 'Qaysi reklama ishlayapti, qaysi birini to\'xtatish va kimga reklama berish kerakligini yozadi (~20 s).' : 'Xulosani Asror yozdiradi.') + '</div></div>';
-  const nurli = egasi && d.loyihalar.some(l => l.loyiha === 'nurli3d'), boshqa = d.loyihalar.some(l => !l.savdo);
+  const boshqa = d.loyihalar.some(l => !l.savdo);
   const m5 = d.meta5 && d.meta5.ulangan ? PK.meta5Karta(d.meta5) : '';
-  const meta = (nurli ? PK.reklamaJoy() : '') + m5 + (boshqa ? '<div class="karta"><h2 style="font-size:17px">Meta reklama kabineti · ' + (m5 ? 'JIS' : '5skills / JIS') + '</h2><div class="kichik">Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.</div></div>' : '');
+  const meta = (egasi ? PK.reklamaJoy() : '') + m5 + (boshqa ? '<div class="karta"><h2 style="font-size:17px">Meta reklama kabineti · ' + (m5 ? 'JIS' : '5skills / JIS') + '</h2><div class="kichik">Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.</div></div>' : '');
 
   return '<div style="display:flex;flex-direction:column;gap:20px">' +
     '<div class="qator"><div style="flex-grow:1"><h1 style="margin:0;font-size:26px;font-weight:800">Marketing</h1><div class="kichik">' + e(d.davr.nom) + ' · ' + d.loyihalar.map(l => e(l.nom)).join(' va ') + '</div></div>' + davrlar + '</div>' +

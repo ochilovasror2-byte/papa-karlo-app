@@ -74,7 +74,8 @@
     ['"Reklama" — target orqali kelgan buyurtmalar (Manba ustuni). Meta sarfi va Direct suhbatlar — o\'ngdagi "Reklama (Meta)" kartasida.', '«Реклама» — заказы с таргета (столбец Источник). Расход Meta и диалоги Direct — в карточке «Реклама (Meta)».', '"Ads": orders from targeted ads (Source column). Meta spend and Direct chats are in the "Ads (Meta)" card.'],
     ['Mahsulot bo\'yicha', 'По товарам', 'By product'], ['Papa Karlo: marketolog xulosasi', 'Папа Карло: вывод маркетолога', 'Papa Karlo: marketer\'s summary'],
     ['Qaysi reklama ishlayapti, qaysi birini to\'xtatish va kimga reklama berish kerakligini yozadi (~20 s).', 'Напишет, какая реклама работает, какую остановить и на кого таргетировать (~20 с).', 'Explains which ads work, which to stop and who to target (~20 s).'],
-    ['Reklama (Meta) · Nurli3d', 'Реклама (Meta) · Nurli3d', 'Ads (Meta) · Nurli3d'], ['Meta hali to\'liq ulanmagan.', 'Meta ещё не подключена полностью.', 'Meta is not fully connected yet.'],
+    ['Reklama (Meta) · Nurli3d', 'Реклама (Meta) · Nurli3d', 'Ads (Meta) · Nurli3d'], ['Meta reklama', 'Реклама Meta', 'Meta ads'], ['Reklama loyihasi', 'Рекламный проект', 'Ad project'], ['Loyihani tanlang', 'Выберите проект', 'Choose a project'],
+    ['Meta ma’lumotlari yuklanmoqda…', 'Загружаю данные Meta…', 'Loading Meta data…'], ['Profil mos kelmadi', 'Профиль не совпал', 'Profile mismatch'], ['Meta hali to\'liq ulanmagan.', 'Meta ещё не подключена полностью.', 'Meta is not fully connected yet.'],
     ['Script Properties\'da yo\'q', 'Нет в Script Properties', 'Missing in Script Properties'],
     ['Ulanmagan. Marketologdan kirish olingach, reklama xarajati, ko\'rishlar, kliklar va har bir reklamaning lid narxi shu yerda avtomatik chiqadi.', 'Не подключено. Когда маркетолог даст доступ, расходы, показы, клики и цена лида по каждой рекламе появятся здесь автоматически.', 'Not connected. Once the marketer grants access, spend, views, clicks and cost per lead for each ad will appear here automatically.'],
     ['Meta reklama kabineti', 'Рекламный кабинет Meta', 'Meta ad account'], ['Meta reklama', 'Реклама Meta', 'Meta ads'], ['Meta sarfi', 'Расход Meta', 'Meta spend'],
@@ -185,6 +186,11 @@
   const oyNom = (o, i) => { const n = OY.indexOf(o.toLowerCase()); return i ? OY_EN[n] : Q(OY_RU[n]); };
 
   const qolip = [
+    [/^(.+) \(faqat ko‘rish\)$/, m => m[1] + ' (только просмотр)', m => m[1] + ' (view only)'],
+    [/^ID (\d+) · Yaratilganda Toshkent (.+)$/, m => 'ID ' + m[1] + ' · При создании: Ташкент ' + m[2], m => 'ID ' + m[1] + ' · At creation: Tashkent ' + m[2]],
+    [/^(.+) \((.+)\) reklamasi (\d+) yoqilsinmi\? Boshqa faol kampaniyalar davom etadi\.\n\nKunlik \$([\d.,]+) × (\d+) kun = jami ko'pi bilan \$([\d.,]+)\.\nPul (.+) reklama hisobidagi kartadan yechiladi\.$/,
+      m => 'Включить рекламу ' + m[3] + ' проекта ' + m[1] + ' (' + m[2] + ')? Другие активные кампании продолжатся.\n\nВ день $' + m[4] + ' × ' + m[5] + ' дн. = всего не более $' + m[6] + '.\nДеньги спишутся с карты рекламного аккаунта ' + m[7] + '.',
+      m => 'Turn on ad ' + m[3] + ' for ' + m[1] + ' (' + m[2] + ')? Other active campaigns keep running.\n\nDaily $' + m[4] + ' × ' + m[5] + ' days = at most $' + m[6] + ' in total.\nMoney is charged to the card of the ' + m[7] + ' ad account.'],
     [new RegExp('^' + KN + ', (\\d+)-' + ON + '$'), m => kun(m[1], 0) + ', ' + sana(m[2], m[3], 0), m => kun(m[1], 1) + ', ' + sana(m[2], m[3], 1)],
     [new RegExp('^Bugun, (\\d+)-' + ON + ', ' + KN + '$'), m => 'Сегодня, ' + sana(m[1], m[2], 0) + ', ' + kun(m[3], 0), m => 'Today, ' + kun(m[3], 1) + ' ' + sana(m[1], m[2], 1)],
     [new RegExp('^bugun, (\\d+)-' + ON + ', ' + KN + '$'), m => 'сегодня, ' + sana(m[1], m[2], 0) + ', ' + kun(m[3], 0), m => 'today, ' + kun(m[3], 1) + ' ' + sana(m[1], m[2], 1)],

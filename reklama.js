@@ -20,20 +20,38 @@
   };
 
   /** Marketing sahifasidagi joy (keyin PK.reklamaUlash to'ldiradi) */
-  PK.reklamaJoy = function () {
-    return '<div class="karta" id="pkReklama"><h2 style="font-size:17px">Reklama (Meta) · Nurli3d</h2><div class="kichik">Meta\'dan o\'qiyapman…</div></div>';
+  PK.reklamaJoy = () => '<div class="karta" id="pkReklama"><h2>Meta reklama</h2><label>Reklama loyihasi <select id="rkProfil" disabled></select></label><div id="rkPanel">Yuklanmoqda…</div></div>';
+  PK.reklamaUlash = async function(){
+    const select=document.getElementById('rkProfil'),panel=document.getElementById('rkPanel');
+    if(!select || !panel) return;
+    try{
+      const m=await PK.api('reklama_profillar');
+      if(!m.ok) throw Error(m.xato);
+      select.add(new Option('Loyihani tanlang',''));
+      m.profillar.forEach(x=>select.add(new Option(x.nom+' · '+x.id+(x.yozish?'':' (faqat ko‘rish)'),x.id)));
+      select.disabled=false;
+      select.onchange=()=>{
+        const r=m.profillar.find(x=>x.id===select.value);
+        panel.replaceChildren();
+        if(!r) return;
+        const el=document.createElement('div');
+        panel.appendChild(el);
+        yukla(el,r);
+      };
+      if(m.profillar.length===1 && PK.holat && ['hammasi','nurli3d'].includes(PK.holat.loyiha)) select.value='nurli3d';
+      select.onchange();
+    }catch(err){panel.textContent=err.message;}
   };
-
-  PK.reklamaUlash = async function () {
-    const { e, fmt } = PK;
-    const el = document.getElementById('pkReklama');
-    if (!el) return;
+  async function yukla(el,rk){
+    const {e,fmt}=PK;
+    el.textContent='Meta ma’lumotlari yuklanmoqda…';
+    const api=(a,p)=>PK.api(a,Object.assign({},p,{profil:rk.id}));
     let R;
-    try { R = await PK.api('reklama'); if (!R.ok) throw new Error(R.xato); }
-    catch (err) { el.innerHTML = '<h2 style="font-size:17px">Reklama (Meta) · Nurli3d</h2><div class="xato">' + e(err.message) + '</div>'; return; }
+    try { R = await api('reklama'); if (!R.ok || R.profil!==rk.id) throw new Error(R.xato || 'Profil mos kelmadi'); }
+    catch (err) { el.innerHTML = '<h2 style="font-size:17px">Reklama · ' + e(rk.nom) + '</h2><div class="xato">' + e(err.message) + '</div>'; return; }
     if (!document.body.contains(el)) return;
     const H = R.meta, N = R.natija || { kampaniyalar: [] }, C = H.chegara;
-    let h = '<h2 style="font-size:17px">Reklama (Meta) · Nurli3d</h2>';
+    let h = '<h2 style="font-size:17px">Reklama · ' + e(rk.nom) + '</h2>';
 
     // 1) Ulanish holati
     if (!H.tayyor) {
@@ -60,6 +78,7 @@
         return '<div style="display:block;padding:10px 0;border-bottom:1px solid var(--ram)">' +
           '<div style="display:flex;gap:8px;align-items:center"><b style="flex-grow:1">' + e(k.sana) + ' · ' + usd(k.kunlik) + '/kun × ' + k.kun + ' kun</b><span class="farq ' + s[1] + '">' + e(s[0]) + '</span></div>' +
           '<div class="kichik">Ko\'rish ' + fmt(k.korishlar) + ' · qamrov ' + fmt(k.qamrov) + ' · suhbat ' + fmt(k.suhbat) + ' · sarf ' + usd(k.sarf) + ' · 1 suhbat ' + usd(k.suhbatNarxi) + ' · jami limit ' + usd(k.jami) + '</div>' +
+          '<div class="kichik">ID ' + e(k.kampaniya) + (k.sozlama ? ' · Yaratilganda Toshkent ' + e(k.sozlama) : '') + '</div>' +
           (k.postInfo ? '<div style="display:flex;gap:8px;align-items:center;margin:6px 0">' +
             (k.postInfo.rasm ? '<img src="' + e(k.postInfo.rasm) + '" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex-shrink:0">' : '') +
             '<div class="kichik" style="flex-grow:1;min-width:0">' + (k.postInfo.matn ? e(k.postInfo.matn) : 'Post') +
@@ -77,7 +96,7 @@
     } else if (N.xato) h += '<div class="xato">' + e(N.xato) + '</div>';
 
     // 3) Yangi reklama
-    if (H.tayyor) {
+    if (H.tayyor && rk.yozish) {
       const P = R.postlar || [];
       h += '<details' + (N.kampaniyalar && N.kampaniyalar.length ? '' : ' open') + ' style="margin-top:10px"><summary class="knopka asosiy" style="display:flex;align-items:center;justify-content:center;list-style:none">Yangi reklama</summary>' +
         '<form id="rkForma" class="byudjet" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">' +
@@ -102,25 +121,26 @@
         '</form></details>';
     }
     el.innerHTML = h;
+    if(!rk.yozish){el.querySelectorAll('button').forEach(b=>b.remove());return;}
 
     // --- tugmalar
-    const qayta = () => { el.innerHTML = '<h2 style="font-size:17px">Reklama (Meta) · Nurli3d</h2><div class="kichik">Yangilanmoqda…</div>'; PK.reklamaUlash(); };
+    const qayta = () => { el.innerHTML = '<h2 style="font-size:17px">Reklama · ' + e(rk.nom) + '</h2><div class="kichik">Yangilanmoqda…</div>'; yukla(el,rk); };
     el.querySelectorAll('[data-rk-yoq]').forEach(b => b.onclick = async () => {
-      if (!confirm('Reklamani YOQASIZMI?\n\nKunlik $' + b.dataset.kunlik + ' × ' + b.dataset.kun + ' kun = jami ko\'pi bilan $' + b.dataset.jami + '.\nPul Nurli3d reklama hisobidagi kartadan yechiladi.')) return;
+      if (!confirm(rk.nom + ' (' + rk.id + ') reklamasi ' + b.dataset.rkYoq + ' yoqilsinmi? Boshqa faol kampaniyalar davom etadi.\n\nKunlik $' + b.dataset.kunlik + ' × ' + b.dataset.kun + ' kun = jami ko\'pi bilan $' + b.dataset.jami + '.\nPul ' + rk.nom + ' reklama hisobidagi kartadan yechiladi.')) return;
       b.disabled = true; b.textContent = 'Yoqilmoqda…';
-      try { const r = await PK.api('reklama_yoq', { id: b.dataset.rkYoq }); if (!r.ok) throw new Error(r.xato); qayta(); }
+      try { const r = await api('reklama_yoq', { id: b.dataset.rkYoq }); if (!r.ok) throw new Error(r.xato); qayta(); }
       catch (err) { alert(err.message); b.disabled = false; b.textContent = 'Yoqish'; }
     });
     el.querySelectorAll('[data-rk-toxtat]').forEach(b => b.onclick = async () => {
       if (!confirm('Reklamani to\'xtatasizmi?')) return;
       b.disabled = true; b.textContent = 'To\'xtatilmoqda…';
-      try { const r = await PK.api('reklama_toxtat', { id: b.dataset.rkToxtat }); if (!r.ok) throw new Error(r.xato); qayta(); }
+      try { const r = await api('reklama_toxtat', { id: b.dataset.rkToxtat }); if (!r.ok) throw new Error(r.xato); qayta(); }
       catch (err) { alert(err.message); b.disabled = false; b.textContent = 'To\'xtatish'; }
     });
     el.querySelectorAll('[data-rk-ochir]').forEach(b => b.onclick = async () => {
       if (!confirm('Reklamani BUTUNLAY O\'CHIRASIZMI?\n\n' + b.dataset.nom + '\n\nBu amalni qaytarib bo\'lmaydi. Natijalari (sarf, suhbatlar) "Reklama log" jadvalida saqlanib qoladi.')) return;
       b.disabled = true; b.textContent = 'O\'chirilmoqda…';
-      try { const r = await PK.api('reklama_ochir', { id: b.dataset.rkOchir }); if (!r.ok) throw new Error(r.xato); qayta(); }
+      try { const r = await api('reklama_ochir', { id: b.dataset.rkOchir }); if (!r.ok) throw new Error(r.xato); qayta(); }
       catch (err) { alert(err.message); b.disabled = false; b.textContent = 'O\'chirish'; }
     });
     const f = document.getElementById('rkForma');
@@ -137,7 +157,7 @@
       if (!t) { m.innerHTML = '<span style="color:var(--qizil)">Avval postni tanlang.</span>'; return; }
       b.disabled = true; b.textContent = 'O\'ylayapti…';
       try {
-        const r = await PK.api('reklama_maslahat', { m: t.dataset.matn });
+        const r = await api('reklama_maslahat', { m: t.dataset.matn });
         if (!r.ok) throw new Error(r.xato);
         const s = r.maslahat;
         f.yd.value = s.yoshDan; f.yg.value = s.yoshGacha; f.kunlik.value = s.kunlik; f.kun.value = s.kun; jami();
@@ -153,7 +173,7 @@
       if (!t) { alert(f.postQol ? 'Instagram post havolasini qo\'ying (instagram.com/p/…)' : 'Postni tanlang'); return; }
       const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Meta\'da yaratilyapti…';
       try {
-        const r = await PK.api('reklama_yarat', { post: t.value, kunlik: String(f.kunlik.value).replace(',', '.'), kun: f.kun.value, yd: f.yd.value, yg: f.yg.value });
+        const r = await api('reklama_yarat', { post: t.value, kunlik: String(f.kunlik.value).replace(',', '.'), kun: f.kun.value, yd: f.yd.value, yg: f.yg.value });
         if (!r.ok) throw new Error(r.xato);
         alert('Reklama yaratildi (to\'xtatilgan holda, pul ketmaydi).\nTayyor bo\'lsangiz ro\'yxatda "Yoqish" ni bosing.');
         qayta();
