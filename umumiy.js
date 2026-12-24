@@ -55,6 +55,7 @@
       izoh = q || v ? 'Sizni ' + [q ? q + ' ta muammo' : '', v ? v + ' ta vazifa' : ''].filter(Boolean).join(' va ') + ' kutmoqda' : 'Hammasi joyida';
     }
     document.getElementById('tepa').innerHTML =
+      '<button class="soz-tugma' + (katta ? ' katta' : '') + '" data-soz aria-label="Sozlamalar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>' +
       '<div class="salom">' +
         (katta ? '<div class="matnlar"><div class="sana">' + KUNLAR[bugun.getDay()] + ', ' + bugun.getDate() + '-' + OYLAR[bugun.getMonth()] + '</div>' +
           '<h1>' + salom() + (ism ? ', ' + e(ism) : '') + '</h1><div class="izoh">' + e(izoh) + '</div></div>'
@@ -67,6 +68,7 @@
       '<nav class="menyu" aria-label="Bo\'limlar">' + SAHIFALAR.concat(f.rol === 'egasi' ? [{ id: 'xodimlar', nom: 'Xodimlar' }] : []).map(s => '<a href="#' + s.id + '" class="' + (s.id === sahifa ? 'on' : '') + (s.keyin ? ' keyin' : '') + '"' + (s.id === sahifa ? ' aria-current="page"' : '') + (s.keyin ? ' aria-disabled="true" title="Keyingi bosqichda"' : '') + '>' + s.nom + '</a>').join('') + '</nav>';
     document.querySelectorAll('[data-loyiha]').forEach(b => b.onclick = () => { holat.loyiha = b.dataset.loyiha; localStorage.setItem('pk_loyiha', holat.loyiha); yukla(); });
     document.querySelectorAll('#tepa [data-chat]').forEach(b => b.onclick = () => { location.hash = '#chat'; });
+    const st = document.querySelector('#tepa [data-soz]'); if (st) st.onclick = () => PK.sozlamaOch && PK.sozlamaOch();
     if (katta) stolTugmasi();
     if (TG && TG.BackButton) { try { sahifa === 'chat' ? TG.BackButton.show() : TG.BackButton.hide(); } catch (x) { } }
   }
@@ -159,6 +161,7 @@
   const keshKalit = kod => 'pk_kesh_' + kod + '_' + holat.loyiha + '_' + holat.davr;
   function chiz(kod, r, eski) {
     holat.foydalanuvchi = r.foydalanuvchi;
+    if (r.foydalanuvchi.til && window.PK_TIL) window.PK_TIL.qoy(r.foydalanuvchi.til);   // boshqa qurilmada o'zgartirilgan bo'lsa
     if (r.foydalanuvchi.loyihalar.length === 1) holat.loyiha = r.foydalanuvchi.loyihalar[0];
     tepa(kod, r);
     document.getElementById('sahifa').innerHTML = SAHIFA_KODI[kod](r) + (r.xatolar && r.xatolar.length ? '<div class="xato" style="margin-top:20px"><b>Ba\'zi manbalar o\'qilmadi:</b><br>' + r.xatolar.map(e).join('<br>') + '</div>' : '') +
@@ -204,6 +207,7 @@
 
   window.PK = {
     e, fmt, qisqa, farq, holat, nom, davrTugmalari, api, kirishOynasi, yangila: () => yukla(),
+    tilQoy: t => window.PK_TIL && window.PK_TIL.qoy(t), t: s => window.PK_TIL ? window.PK_TIL.t(s) : s,
     sahifa(id, fn) { SAHIFA_KODI[id] = fn; },
     boshla() {
       if (ALOHIDA) document.body.classList.add('alohida');

@@ -220,3 +220,16 @@ a.havola{color:inherit;text-decoration:none}
 .avt-tugma{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:12px;border:1.5px solid var(--ram);background:var(--oq);font-size:11px;font-weight:600;color:var(--matn)}
 .avt-tugma canvas{width:36px;height:48px}.avt-yoq{width:36px;height:48px;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.5}
 .avt-tugma.on,.chip-och.ov-tanla.on{border-color:var(--tun);box-shadow:0 0 0 2px rgba(20,24,35,.15)}
+/* ⚙️ sozlamalar */
+.tepa .ich{position:relative}
+.soz-tugma{position:absolute;top:-6px;right:-8px;z-index:2;width:36px;height:36px;border-radius:18px;border:none;background:rgba(255,255,255,.08);color:var(--fon);display:flex;align-items:center;justify-content:center;padding:0}
+.soz-tugma:active{background:rgba(255,255,255,.18)}
+.salom{padding-right:34px}.salom:has(.katta){padding-right:0}
+.soz-fon{position:fixed;inset:0;z-index:50;background:rgba(10,12,18,.55);display:flex;align-items:flex-end;justify-content:center}
+.soz-oyna{background:var(--fon);color:var(--matn);width:100%;max-width:560px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+@media (min-width:700px){.soz-fon{align-items:center}.soz-oyna{border-radius:22px}}
+.soz-bosh{display:flex;align-items:center}.soz-bosh h2{margin:0;font-size:20px;font-weight:800;flex-grow:1}
+.soz-yop{width:36px;height:36px;border-radius:18px;border:1px solid var(--ram);background:var(--oq);font-size:15px}
+#sozIch{display:flex;flex-direction:column;gap:12px}
+.soz-bolim{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--ram);border-radius:16px;background:var(--oq)}
+.soz-nom{font-weight:800;font-size:15px}
